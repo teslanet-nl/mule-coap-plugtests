@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+<mule xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
     <http:listener-config name="mule-coap-test-front-end-httpListenerConfig">
         <http:listener-connection host="0.0.0.0" port="8081" />
     </http:listener-config>
@@ -129,15 +129,23 @@ output application/json
     </flow>
     <flow name="get:\etsi-plugtest\block\TD_COAP_BLOCK_01:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\block\TD_COAP_BLOCK_01:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_01" />
     </flow>
     <flow name="get:\etsi-plugtest\block\TD_COAP_BLOCK_02:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\block\TD_COAP_BLOCK_02:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_02" />
     </flow>
     <flow name="get:\etsi-plugtest\block\TD_COAP_BLOCK_03:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\block\TD_COAP_BLOCK_03:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_03" />
     </flow>
     <flow name="get:\etsi-plugtest\block\TD_COAP_BLOCK_04:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\block\TD_COAP_BLOCK_04:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_04" />
     </flow>
     <flow name="get:\etsi-plugtest\core\TD_COAP_CORE_01:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\core\TD_COAP_CORE_01:mule-coap-test-front-end-config" />
@@ -241,30 +249,48 @@ output application/json
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_01:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_01:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_01" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_02:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_02:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_02" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_03:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_03:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_03" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_04:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_04:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_04" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_05:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_05:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_05" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_06:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_06:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_06" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_07:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_07:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_07" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_08:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_08:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_08" />
     </flow>
     <flow name="get:\etsi-plugtest\link\TD_COAP_LINK_09:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\TD_COAP_LINK_09:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_09" />
     </flow>
     <flow name="get:\etsi-plugtest\observe\TD_COAP_OBS_01:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\observe\TD_COAP_OBS_01:mule-coap-test-front-end-config" />
@@ -292,35 +318,23 @@ output application/json
     </flow>
     <flow name="get:\etsi-plugtest\core\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\core\all:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-core-all" />
     </flow>
     <flow name="get:\etsi-plugtest\block\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\block\all:mule-coap-test-front-end-config" />
-    </flow>
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-block-all" />
+     </flow>
     <flow name="get:\etsi-plugtest\observe\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\observe\all:mule-coap-test-front-end-config" />
     </flow>
     <flow name="get:\etsi-plugtest\link\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\link\all:mule-coap-test-front-end-config" />
+		<flow-ref name="coap-client-etsi-plugtest-set-params" />
+		<flow-ref name="coap-client-etsi-plugtest-link-all" />
     </flow>
     <flow name="get:\etsi-plugtest\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\all:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\all:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\all:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\client-exception:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\client-exception:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\get-con:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\get-con:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\get-non:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\get-non:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\multiple1:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\multiple1:mule-coap-test-front-end-config" />
-    </flow>
-    <flow name="get:\other\server-exception:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\other\server-exception:mule-coap-test-front-end-config" />
     </flow>
 </mule>

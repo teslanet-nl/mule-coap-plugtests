@@ -31,61 +31,61 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-variable variableName="port" value="#[attributes.queryParams.port default 5683]" doc:name="set host"/>
     </sub-flow>
     
-    <sub-flow name="coap-client-etsi-plugtest-core-all">
+    <sub-flow name="coap-client-etsi-plugtest-core-all" doc:id="db1bc31e-70f1-447f-9059-fdb45deeae0d">
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_01_10" doc:name="TD_COAP_CORE_01_10"/>
-        <set-variable variableName="results" value="#[(vars.results default '' ) ++ '\nTD_COAP_CORE_01: ' ++ payload]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- (vars.results default '' ) ++ '\nTD_COAP_CORE_01: ' ++ payload]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_02" doc:name="TD_COAP_CORE_02"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_02: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_02: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_03" doc:name="TD_COAP_CORE_03"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_03: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_03: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_04" doc:name="TD_COAP_CORE_04"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_04: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_04: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_05" doc:name="TD_COAP_CORE_05"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_05: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_05: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_06" doc:name="TD_COAP_CORE_06"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_06: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_06: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_07" doc:name="TD_COAP_CORE_07"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_07: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_07: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_08" doc:name="TD_COAP_CORE_08"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_08: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_08: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_09_11" doc:name="TD_COAP_CORE_09_11"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_09: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_09: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_13" doc:name="TD_COAP_CORE_13"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_13: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_13: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_14" doc:name="TD_COAP_CORE_14"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_14: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_14: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_17" doc:name="TD_COAP_CORE_17"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_17: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_17: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_18" doc:name="TD_COAP_CORE_18"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_18: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_18: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_19" doc:name="TD_COAP_CORE_19"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_19: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_19: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_20" doc:name="TD_COAP_CORE_20"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_20: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_20: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_21" doc:name="TD_COAP_CORE_21"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_21: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_21: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_22" doc:name="TD_COAP_CORE_22"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_22: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_22: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_23" doc:name="TD_COAP_CORE_23"/>
-        <set-variable variableName="results" value="#[ vars.results + '\nTD_COAP_CORE_23: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_23: ' ++ payload ]" doc:name="Variable"/>
 
         <set-payload value="#[vars.results]" doc:name="Set Payload" mimeType="text/plain"/>
 	</sub-flow>
@@ -105,7 +105,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[null]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]" requestCode="GET"/>
+        <coap:request  requestCode="GET" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
 		<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
