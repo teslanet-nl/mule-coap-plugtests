@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" 
+xmlns:validation="http://www.mulesoft.org/schema/mule/validation" 
+xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" 
+	xmlns:spring="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-current.xsd
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
+ 
+    <coap:client-config name="ETSI-Plugtest_Client" host="127.0.0.1" port="5683" doc:name="CoAP Client: Configuration" throwExceptionOnErrorResponse="false">
+		<coap:endpoint udpEndpoint="Udp_endpoint">
+		</coap:endpoint>
+	</coap:client-config>
+
+    <validation:config name="Validation_Configuration" doc:name="Validation Configuration"/>
+    
+	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" />
+	<sub-flow name="coap-client-etsi-plugtest-set-params">
+        <set-payload value="#[null]" doc:name="Set Payload"/>
+        <set-variable variableName="results" value="#[ 'Results:\n' ]" doc:name="Variable"/>
+        <set-variable variableName="host" value="#[attributes.queryParams.host default '127.0.0.1']" doc:name="set host"/>
+        <set-variable variableName="port" value="#[attributes.queryParams.port default 5683]" doc:name="set host"/>
+    </sub-flow>
+	
+    <sub-flow name="coap-client-etsi-plugtest-all" doc:id="41176ae0-babc-4604-8715-fb02577b4683">
+
+		<flow-ref name="coap-client-etsi-plugtest-core-all" doc:name="TD_COAP_CORE_*" target="coreReport"/>
+		<flow-ref name="coap-client-etsi-plugtest-link-all" doc:name="TD_COAP_LINK_*" target="linkReport"/>
+		<flow-ref name="coap-client-etsi-plugtest-block-all" doc:name="TD_COAP_BLOCK_*" target="blockReport"/>
+		<flow-ref name="coap-client-etsi-plugtest-observe-all" doc:name="TD_COAP_OBS_*" target="obsReport"/>
+        
+        <set-payload value="#[vars.coreReport ++ vars.linkReport ++ vars.blockReport ++ vars.obsReport]" doc:name="Set Payload"/>
+    </sub-flow >
+    
+</mule>

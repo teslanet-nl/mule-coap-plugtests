@@ -1,431 +1,435 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mule xmlns:vm="http://www.mulesoft.org/schema/mule/vm" xmlns:coap-client="http://www.mulesoft.org/schema/mule/coap-client" xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking" xmlns:validation="http://www.mulesoft.org/schema/mule/validation" 
+<mule xmlns:coap="http://www.teslanet.nl/schema/mule/coap" xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:vm="http://www.mulesoft.org/schema/mule/vm" xmlns:coap-client="http://www.mulesoft.org/schema/mule/coap-client" 
+	xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking" 
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
 	xmlns="http://www.mulesoft.org/schema/mule/core" 
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:spring="http://www.springframework.org/schema/beans" 
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-current.xsd
+	xmlns:spring="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-current.xsd
 http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd
 http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd
 http://www.mulesoft.org/schema/mule/coap-client http://www.teslanet.nl/schema/mule/coap-client/1.0/mule-coap-client.xsd
-http://www.mulesoft.org/schema/mule/vm http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd">
+http://www.mulesoft.org/schema/mule/vm http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
     
     <vm:config name="VM_Config" doc:name="VM Config" doc:id="cb9cb1c8-a150-4d30-8ea0-4be8c7b03296" >
 		<vm:queues >
-			<vm:queue queueName="obs-request" maxOutstandingMessages="100" />
+			<vm:queue queueName="q-notifications-ready" />
 		</vm:queues>
 	</vm:config>
 	
-	<flow name="coap-client-etsi-plugtest-obs-request">
-		<vm:listener queueName="obs-request" doc:name="Listener" doc:id="6d415906-1aab-44ef-8fa9-77d2272857f5" config-ref="VM_Config"/>
-		<set-variable variableName="MULE_REPLYTO_STOP" value="true" doc:name="MULE_REPLYTO_STOP"/>
-        <logger message="obs-request received" level="INFO" doc:name="Logger"/>
-        <logger level="INFO" doc:name="Logger"/>
-        <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', payload + '00' )]" doc:name="set new etag"/>
-       	<set-variable variableName="actual_payload" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setCorrelationId('obs_client', message.correlationId )]" doc:name="save correlation id"/>
-       	<set-variable variableName="actual_host" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setHost('obs_client', sessionVars.host )]" doc:name="save host"/>
-       	<set-variable variableName="actual_port" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setPort('obs_client', sessionVars.port )]" doc:name="save port"/>
-        <logger level="INFO" doc:name="Logger"/>
+	<os:object-store name="etags" doc:name="Object store" doc:id="d458030d-7a36-4416-9d94-5fcfff3b4192" persistent="false" />
+	<os:config name="ObjectStore_Config" doc:name="ObjectStore Config" doc:id="8e243d40-a879-4726-9ec5-9019b8ef6e48" />
+	<os:object-store name="parameters" doc:name="Object store" doc:id="29692e5f-8ab3-4c0b-95d4-4ce454882896" persistent="false" config-ref="ObjectStore_Config" />
+	<os:object-store name="notifications" doc:name="Object store" doc:id="e937715f-c43a-40c3-894a-2f3aa9f4d5cb" config-ref="ObjectStore_Config" persistent="false"/>
+
+    <coap:client-config name="ETSI-Plugtest_Client-2" doc:name="CoAP Client" throwExceptionOnErrorResponse="false" host="127.0.0.1" port="5683">
+		<coap:endpoint udpEndpoint="Udp_endpoint">
+		</coap:endpoint>
+	</coap:client-config>
+	<flow name="coap-client-etsi-plugtest-obs-reply">
+        <coap:response-handler doc:name="obs-handler" config-ref="ETSI-Plugtest_Client-2" handlerName="obs-handler"/>
+        <logger level="INFO" doc:name="Logger" doc:id="0f1bbe84-dc7f-4628-b2aa-c9207346bfc5" />
+		<os:retrieve doc:name="notification_nr" doc:id="1d16a83d-f84d-4c67-8307-3d11db95aaba" key="NOTIFICATION_NR" objectStore="parameters" target="notification_nr">
+			<os:default-value ><![CDATA[#[0]]]></os:default-value>
+		</os:retrieve>
+		<set-variable value="#[vars.notification_nr as Number + 1]" doc:name="notification_nr ++" doc:id="ff945f7e-d484-49f1-a74d-fc3a181fea3b" variableName="notification_nr"/>
+		<os:store doc:name="notification_nr" doc:id="b70e49b1-287e-461f-8bf6-2c944fedc9fa" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value ><![CDATA[#[vars.notification_nr]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification" doc:id="09035437-3e55-40f9-af82-6eb5032986f9" key="#[vars.notification_nr]" objectStore="notifications">
+			<os:value ><![CDATA[#[output application/java
+---
+{ 
+	notification: vars.notification_nr,
+	responseType: attributes.responseType,
+	responseCode: attributes.responseCode,
+	observe: attributes.options.observe,
+	contentFormat: attributes.options.contentFormat,
+	payload: ( payload default '' ) as String
+}]]]></os:value>
+		</os:store>
+		<os:retrieve doc:name="Retrieve" doc:id="74dca13f-bb83-4ee8-b859-46093cbb1638" key="COUNT" objectStore="parameters" target="notification_count">
+			<os:default-value ><![CDATA[#[0]]]></os:default-value>
+		</os:retrieve>
+		<os:retrieve-all-keys doc:name="Retrieve all keys" doc:id="1787f5dd-22c0-4e86-a79c-59caffbbd733" objectStore="notifications"/>
+		<logger level="INFO" doc:name="Logger" doc:id="e560288f-05d7-429b-a0cc-b6544d9b6592" message="#[%dw 2.0&#10;&#10;import countBy from dw::core::Arrays&#10;---&#10;{ count: ( payload countBy ( true )),&#10;	expect: vars.notification_count&#10;}]"/>
+		<choice doc:name="Choice" doc:id="bbd1acaa-0b43-4098-96c7-301a42416ffe" >
+			<when expression="#[%dw 2.0&#10;&#10;import countBy from dw::core::Arrays&#10;---&#10;( payload countBy ( true )) == vars.notification_count]">
+				<logger level="INFO" doc:name="Logger" doc:id="5bbcc688-314d-4d30-a050-47d2569f0e6c" message="end collect"/>
+				<vm:publish queueName="q-notifications-ready" doc:name="Publish" doc:id="484d55e9-3388-4db8-8551-98ede0b7bc3e" config-ref="VM_Config">
+					<vm:content ><![CDATA[READY]]></vm:content>
+				</vm:publish>
+			</when>
+			<otherwise >
+				<logger level="INFO" doc:name="Logger" doc:id="fbced1df-02fa-4a7b-968f-790d4f6b97d4" message="continue collect"/>
+			</otherwise>
+		</choice>
     </flow>
-    <!--  
-    <flow name="coap-client-etsi-plugtest-obs-reply">
-        <coap-client:handle-response config-ref="ETSI-Plugtest_Client" handlerName="obs-handler" doc:name="CoAP OBS handler"/>
-        <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs_client' )]" doc:name="get etag"/>
-        <choice doc:name="Choice">
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0100' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0101' )]" doc:name="set new etag"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs_client')]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0101' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0102' )]" doc:name="set new etag"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs_client')]" doc:name="set new etag"/>
-                <logger message="obs handler received second notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0102' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0103' )]" doc:name="set new etag"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs_client')]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received third notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-01" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0200' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0201' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0201' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0602' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0202' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0603' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']"  doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-02" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0600' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0601' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0601' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0602' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0602' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0603' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']"  doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']"  doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-06" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0700' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0701' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0701' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0702' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <coap-client:delete config-ref="ETSI-Plugtest_Client_block32" host="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getHost('obs_client')]" port="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getPort('obs_client')]" path="/obs" doc:name="Delete /obs"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0702' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0703' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received third notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-07" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0800' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0801' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0801' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0802' )]" doc:name="set new etag"/>
-                <logger message="obs handler received second notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <set-payload value="&lt;test&gt;" doc:name="Set Payload"/>
-                <set-property propertyName="coap.opt.content_format" value="41" doc:name="set coap.opt.content_format"/>
-                <coap-client:put config-ref="ETSI-Plugtest_Client_block32" host="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getHost('obs_client')]" port="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getPort('obs_client')]"  path="/obs"  doc:name="Put /obs"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0802' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0803' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received third notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-08" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0900' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0901' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0901' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0902' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <set-payload value="&lt;test&gt;" doc:name="Set Payload"/>
-                <set-property propertyName="coap.opt.content_format" value="0" doc:name="set coap.opt.content_format"/>
-                <coap-client:put config-ref="ETSI-Plugtest_Client_block32" host="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getHost('obs_client')]" port="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getPort('obs_client')]"  path="/obs" confirmable="false" doc:name="Put /obs"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '0902' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '0903' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-09" connector-ref="VM" doc:name="VM"/>
-            </when>            
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '1000' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '1001' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '1001' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '1002' )]" doc:name="set new etag"/>
-                <logger message="obs handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <set-payload value="#[NullPayload.getInstance()]" doc:name="Set Payload"/>
-                <coap-client:get config-ref="ETSI-Plugtest_Client_block32" host="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getHost('obs_client')]" port="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getPort('obs_client')]"  path="/obs" confirmable="false" doc:name="get /obs"/>
-        		<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be Content" expression="#[message.inboundProperties.'coap.response.code' == '2.05']" doc:name="Validation coap.response.code"/>
-                <validation:is-empty config-ref="Validation_Configuration" message="Observe option should be empty" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="Validation coap.opt.observe"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '1002' )) == true ]">
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs_client', '1003' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-                <set-property propertyName="content_format" value="#[message.inboundProperties.'coap.opt.content_format']" doc:name="save content_format"/>
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-                <set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs_client')]" doc:name="set MULE_CORRELATION_ID"/>
-                <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-                <logger message="obs handler received notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-reply-10" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <otherwise>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs_client')]" doc:name="set new etag"/>
-                <logger message="obs handler received extra notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </otherwise>
-        </choice>
-    </flow>
-    <flow name="coap-client-etsi-plugtest-obs-non-request">
-        <vm:inbound-endpoint exchange-pattern="one-way" path="obs-non-request" doc:name="VM"/>
-    	<set-variable variableName="MULE_REPLYTO_STOP" value="true" doc:name="MULE_REPLYTO_STOP"/>
-        <logger message="obs-request received" level="INFO" doc:name="Logger"/>
-        <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs-non_client', '00' )]" doc:name="set new etag"/>
-       	<set-variable variableName="actual_payload" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setCorrelationId('obs-non_client', message.correlationId )]" doc:name="save correlation id"/>
-        <logger level="INFO" doc:name="Logger"/>
-    </flow>
-    <flow name="coap-client-etsi-plugtest-obs-non-reply">
-        <coap-client:handle-response config-ref="ETSI-Plugtest_Client" handlerName="obs-non-handler" doc:name="CoAP OBS handler"/>
-        <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getETag('obs-non_client')]" doc:name="get etag"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be 0" expression="#[message.inboundProperties.'coap.opt.content_format' == '0' ]" doc:name="Validation content format"/>
-        <choice doc:name="Choice">
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '00' )) == true ]">
-                <logger message="osb-non handler received first notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs-non_client', '01' )]" doc:name="set new etag"/>
-            </when>
-            <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '01' )) == true ]">
-                <logger message="osb-non handler received second notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs-non_client', '02' )]" doc:name="set new etag"/>
-            </when>           
-             <when expression="#[flowVars.actual_etag.equals( nl.teslanet.mule.transport.coap.commons.options.ETag.createFromHex( '02' )) == true ]">
-                <logger message="obs-non handler received third notification" level="INFO" doc:name="Logger"/>
-                <set-variable variableName="actual_etag" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.setETag('obs-non_client', '03' )]" doc:name="set new etag"/>
-                <set-property propertyName="response_code" value="#[message.inboundProperties.'coap.response.code' ]" doc:name="save response code"/>
-		        <set-property propertyName="content_format" doc:name="save content_format" value="#[message.inboundProperties.'coap.opt.content_format']" />
-                <set-property propertyName="observe" value="#[message.inboundProperties.'coap.opt.observe']" doc:name="save observe nr"/>
-		       	<set-property propertyName="MULE_CORRELATION_ID" value="#[nl.teslanet.mule.transport.coap.test.ETagMemoryStore.getCorrelationId('obs-non_client')]" doc:name="set MULE_CORRELATION_ID"/>
-		        <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-		        <logger message="osb-non handler received notification" level="INFO" doc:name="Logger"/>
-		        <logger level="INFO" doc:name="Logger"/>
-		        <vm:outbound-endpoint exchange-pattern="one-way" path="obs-non-reply" connector-ref="VM" doc:name="VM"/>
-            </when>
-            <otherwise>
-                <logger message="obs-non handler received extra notification" level="INFO" doc:name="Logger"/>
-                <logger level="INFO" doc:name="Logger"/>
-            </otherwise>
-        </choice>
-    </flow>
-    
-    -->
-	
+    	
     <sub-flow name="coap-client-etsi-plugtest-observe-all">
-		<!-- 
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_01_03" doc:name="TD_COAP_OBS_01_03"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_01: ' + payload ]" doc:name="Variable"/>
+        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_01" doc:name="TD_COAP_OBS_01"/>
+        <set-variable variableName="obsResults" value="#[ '\nTD_COAP_OBS_01: ' ++ payload ]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_02" doc:name="TD_COAP_OBS_02"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_02: ' + payload ]" doc:name="Variable"/>
-        
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_06" doc:name="TD_COAP_OBS_06"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_06: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="obsResults" value="#[ vars.obsResults ++ '\nTD_COAP_OBS_02: ' ++ payload ]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_07" doc:name="TD_COAP_OBS_07"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_07: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="obsResults" value="#[ vars.obsResults ++ '\nTD_COAP_OBS_07: ' ++ payload ]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_08" doc:name="TD_COAP_OBS_08"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_08: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="obsResults" value="#[ vars.obsResults ++ '\nTD_COAP_OBS_08: ' ++ payload ]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_09" doc:name="TD_COAP_OBS_09"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_09: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="obsResults" value="#[ vars.obsResults ++ '\nTD_COAP_OBS_09: ' ++ payload ]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_10" doc:name="TD_COAP_OBS_10"/>
-        <set-variable variableName="results" value="#[ flowVars.results + '\nTD_COAP_OBS_10: ' + payload ]" doc:name="Variable"/>
+        <set-variable variableName="obsResults" value="#[ vars.obsResults ++ '\nTD_COAP_OBS_10: ' ++ payload ]" doc:name="Variable"/>
         
-        <set-payload value="#[flowVars.results]" doc:name="Set Payload"/>
-        -->
-        <set-payload value="NOOP" doc:name="Set Payload"/>
+        <set-payload value="#[vars.obsResults]" doc:name="Set Payload"/>
     </sub-flow >
-    <!-- 
-	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_01_03">
+    
+	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_01" doc:id="fbe2eefe-7c39-4f40-b4bf-f3f5b1ff6da5">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-		<set-payload value="01" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-            <request-reply storePrefix="OBS_01" timeout="30000" doc:name="Request-Reply">
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
-                <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-01" connector-ref="VM" doc:name="obs-reply-01"/>
-            </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[message.inboundProperties.content_format]" target="#[flowVars.content_format]"/>
-            <enrich source="#[message.inboundProperties.observe]" target="#[flowVars.observe]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
-		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[flowVars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
-        <validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload]" min="1" doc:name="Validation payload not empty"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[flowVars.content_format == '0' ]" doc:name="Validation content format"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be > 0" expression="#[ java.lang.Integer.parseInt( flowVars.observe ) &gt; 0 ]" doc:name="Validation content format"/>
-        <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-		<set-payload value="Test OK" doc:name="Set Payload"/>
+        <os:store doc:name="reset notification_nr" doc:id="353d13dc-5b69-45a5-9451-4ae33b851eb8" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="0031ea8b-4095-4f46-ad61-c291de7e8c79" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="9283c975-34a3-4df5-bbcf-e87e7483379f" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="f8ad463b-7a55-455a-9124-70d24175d5b1" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="f82be34d-dd31-4d2f-be2b-b21dc2df4352" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="9b1a16ed-ac58-4e07-b6df-ad283cf43e1d" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="18e56b58-4e6a-477e-8de9-c75d68b87af9" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="61c04b2c-c045-4aa9-8919-3b616652d122" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'CONFIRMABLE'" doc:id="3d14205d-4ff8-4a35-bce9-debb1f191efb" message="CoAP responseType should be CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]"/>
+				</otherwise>
+			</choice>
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+			<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+		</foreach>
+		<os:store doc:name="notification_count" doc:id="c11d2efc-9e01-4951-802b-406842f1056e" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[4]]]></os:value>
+		</os:store>
+		<coap:observer-remove doc:name="Observer remove" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b1f42e88-dace-4580-bda3-4b19ce738ed1" config-ref="VM_Config" timeout="60"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
 	</flow>
 	
-
-	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_02">
+	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_02" doc:id="55f9517e-7dc8-4989-beaa-e5e9e3124926">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs-non" responseHandler="obs-non-handler" doc:name="CoAP Start Observe"/>
-		<set-payload value="02" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-	        <request-reply storePrefix="OBS_02" timeout="30000" doc:name="Request-Reply">
-	            <vm:outbound-endpoint exchange-pattern="one-way" path="obs-non-request" connector-ref="VM" doc:name="obs-non-request"/>
-	            <vm:inbound-endpoint exchange-pattern="one-way" path="obs-non-reply" connector-ref="VM" doc:name="obs-non-reply"/>
-	        </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[message.inboundProperties.content_format]" target="#[flowVars.content_format]"/>
-            <enrich source="#[message.inboundProperties.observe]" target="#[flowVars.observe]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs-non" doc:name="CoAP Stop Observe"/>
-        <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[flowVars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
-        <validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload]" min="1" doc:name="Validation payload not empty"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be 0" expression="#[flowVars.content_format == '0' ]" doc:name="Validation content format"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be > 0" expression="#[ java.lang.Integer.parseInt( flowVars.observe ) &gt; 0 ]" doc:name="Validation content format"/>
-		<set-payload value="Test OK" doc:name="Set Payload"/>
+        <os:store doc:name="reset notification_nr" doc:id="47559913-2c4f-4eb5-9f93-a70e8539baaf" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="915dbfa1-a7ea-44e0-bfbb-df949122a21c" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="418655d2-5ba6-4f86-bdd6-c4041efa1d77" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs-non" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="de650328-37e5-421a-9c0c-e0a58822ac0a" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="a1501807-4bce-461e-aef2-47f14f4a88cd" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="ab0d2214-0302-4af4-bfdd-c5040f4d8710" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="55904ba3-9774-40b0-a2f0-0a00480089a9" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="2c5365e4-61c0-4734-b25b-a50aea5d9aca" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'NON_CONFIRMABLE'" doc:id="24e38198-8d58-4782-9975-1a0c21045e9f" message="CoAP responseType should be NON_CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'NON_CONFIRMABLE' ]"/>
+				</otherwise>
+			</choice>
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+			<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+			<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+		</foreach>
+		<os:store doc:name="notification_count" doc:id="61c45d13-6e4f-419c-b17f-08dba58d2a30" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[4]]]></os:value>
+		</os:store>
+		<coap:observer-remove doc:name="Observer remove" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs-non"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="818bb423-613e-4475-bea3-e19c7855d0db" config-ref="VM_Config" timeout="60"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
 	</flow>
 	
+		<!-- 
 	
 	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_06">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
         <set-payload value="06" doc:name="Set Payload"/>
         <enricher doc:name="Message Enricher">
         <request-reply storePrefix="OBS_06" timeout="30000" doc:name="Request-Reply">
             <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
             <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-06" connector-ref="VM" doc:name="obs-reply-06"/>
         </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[message.inboundProperties.content_format]" target="#[flowVars.content_format]"/>
-            <enrich source="#[message.inboundProperties.observe]" target="#[flowVars.observe]"/>
+            <enrich source="#[message.inboundProperties.response_code]" target="#[vars.response_code]"/>
+            <enrich source="#[message.inboundProperties.content_format]" target="#[vars.content_format]"/>
+            <enrich source="#[message.inboundProperties.observe]" target="#[vars.observe]"/>
             <enrich source="#[payload]" target="#[payload]"/>
         </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
 		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[flowVars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
+        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[vars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
         <validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload]" min="1" doc:name="Validation payload not empty"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be 0" expression="#[flowVars.content_format == '0' ]" doc:name="Validation content format"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be > 0" expression="#[ java.lang.Integer.parseInt( flowVars.observe ) &gt; 0 ]" doc:name="Validation content format"/>
+        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be 0" expression="#[vars.content_format == '0' ]" doc:name="Validation content format"/>
+        <validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be > 0" expression="#[ java.lang.Integer.parseInt( vars.observe ) &gt; 0 ]" doc:name="Validation content format"/>
         <byte-array-to-string-transformer doc:name="Byte Array to String"/>
 		<set-payload value="Test OK" doc:name="Set Payload"/>
 	</flow>
+
+	    -->
 
 	
 	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_07">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-        <set-payload value="07" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-	        <request-reply storePrefix="OBS_07" timeout="30000" doc:name="Request-Reply">
-	            <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
-	            <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-07" connector-ref="VM" doc:name="obs-reply-07"/>
-	        </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="stop to be sure"/>
-		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be NOT_FOUND" expression="#[flowVars.response_code == '4.04']" doc:name="Validation coap.response.code"/>
-	    <set-payload value="Test OK" doc:name="Set Payload"/>
+        <os:store doc:name="reset notification_nr" doc:id="7d4a6f75-ad89-4bfd-af7f-f7a2da54212e" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="7dbfa5da-c1e5-45a6-9c98-3808d46fb13f" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="a1cf4780-56db-405f-aa4d-847de5b8280a" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="55cd4124-80dc-441a-8455-db2009aa2370" config-ref="VM_Config" timeout="60"/>
+
+		<os:store doc:name="notification_count" doc:id="f433357a-e1ad-4265-921f-8170efc3e571" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[4]]]></os:value>
+		</os:store>
+		<coap:request doc:name="Delete /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="DELETE" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
+		</coap:request>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b8ed63d8-59d1-43d5-981c-099d489500b8" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="680b40a1-2ce0-4f9e-b276-bb9b95f6c440" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="73a98822-43e9-4eb6-a26e-8e16ba329564" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="7859eb17-c0b4-43aa-9cbb-9e66e44a049f" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="075667de-d535-4ee4-a26b-e2dd49c95f66" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</when>
+				<when expression="#[payload.value.notification == 4]">
+					<validation:is-true doc:name="responseType == CONFIRMABLE" doc:id="0909b4aa-18ba-4b2a-91db-ddad297a8b9f" message="CoAP responseType should be CONFIRMABLE" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be NOT_FOUND" expression="#[payload.value.responseCode == 'NOT_FOUND']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="0" max="0" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be == null" expression="#[ payload.value.observe == null ]" doc:name="observe" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'CONFIRMABLE'" doc:id="52a8a1a9-9058-4d2e-8e81-97a2d9da5482" message="CoAP responseType should be CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]"/>
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</otherwise>
+			</choice>
+		</foreach>
+		<os:store doc:name="notification_count" doc:id="f3333e4e-3e7d-44d1-8cf3-5795744eba57" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[5]]]></os:value>
+		</os:store>
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="76cecc90-345b-4340-a5b8-81af81d0d47e" config-ref="VM_Config" timeout="60"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
 	</flow>
+	
 	
 	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_08">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-        <set-payload value="08" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-	        <request-reply storePrefix="OBS_08" timeout="30000" doc:name="Request-Reply">
-	            <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
-	            <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-08" connector-ref="VM" doc:name="obs-reply-08"/>
-	        </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="stop to be sure"/>
+		<coap:request doc:name="Put /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="PUT" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-options contentFormat="0" />
+			<coap:request-payload ><![CDATA[some plain text contents]]></coap:request-payload>
+		</coap:request>
 		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be Not Acceptable" expression="#[flowVars.response_code == '4.06']" doc:name="Validation coap.response.code, test defines 5.00 but rfc7641 states it should be 4.06"/>
-        <byte-array-to-string-transformer doc:name="Byte Array to String"/>
-		<set-payload value="Test OK" doc:name="Set Payload"/>
+		<validation:is-true doc:name="responseType == 'ACKNOWLEDGEMENT'" doc:id="e2084b71-17b8-499e-bd85-5ebfd23dc161" message="CoAP PUT responseType should be ACKNOWLEDGEMENT" config-ref="Validation_Configuration" expression="#[ attributes.responseType == 'ACKNOWLEDGEMENT' ]"/>
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP PUT response code should be CHANGED" expression="#[attributes.responseCode == 'CHANGED']" doc:name="Validation coap.response.code" />
+		<logger level="INFO" doc:name="Logger"/>
+        <os:store doc:name="reset notification_nr" doc:id="21bbea9d-78e6-4abc-86b5-a82917ab2d92" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="c5ca20fb-f293-47cb-9128-480927141c7c" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="b425c44c-75da-4385-b277-8125540fd4a9" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="599446dc-8c73-4a85-a1c1-5d23f62ca80d" config-ref="VM_Config" timeout="60"/>
+
+		<os:store doc:name="notification_count" doc:id="9a51b461-9dcf-40e4-a119-2ca696e48475" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[4]]]></os:value>
+		</os:store>
+		
+		<coap:request doc:name="Put /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="PUT" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-options contentFormat="41" />
+			<coap:request-payload ><![CDATA[#[output application/xml --- { hello: 'some xml contents' }]]]></coap:request-payload>
+		</coap:request>
+		<logger level="INFO" doc:name="Logger"/>
+		<validation:is-true doc:name="responseType == 'ACKNOWLEDGEMENT'" doc:id="9779c70c-0958-4b60-850d-3f5e6f4c7aca" message="CoAP PUT responseType should be ACKNOWLEDGEMENT" config-ref="Validation_Configuration" expression="#[ attributes.responseType == 'ACKNOWLEDGEMENT' ]"/>
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP PUT response code should be CHANGED" expression="#[attributes.responseCode == 'CHANGED']" doc:name="Validation coap.response.code" />
+		
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="6b4a2bc6-bc64-432f-aa73-2d11303728b2" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="3567ea10-b65d-48df-a15e-53025cbc975e" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="3d7099ca-4498-4f47-829a-cb05548be309" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="ba5ded30-d0e2-44e0-bc6c-e18ebe6e9df8" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="d8f1487d-dcb1-4cc9-952d-6ba64146fc3b" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</when>
+				<when expression="#[payload.value.notification == 4]">
+					<validation:is-true doc:name="responseType == CONFIRMABLE" doc:id="471bcabd-c8ca-4406-96a9-4ade42812cf5" message="CoAP responseType should be CONFIRMABLE" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be NOT_ACCEPTABLE" expression="#[payload.value.responseCode == 'NOT_ACCEPTABLE']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="0" max="0" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be == null" expression="#[ payload.value.observe == null ]" doc:name="observe" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'CONFIRMABLE'" doc:id="d6be3fa1-3333-421c-927c-41115e0114f4" message="CoAP responseType should be CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]"/>
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</otherwise>
+			</choice>
+		</foreach>
+		<coap:request requestCode="PUT" doc:name="Put /obs as plain text" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-options contentFormat="0" />
+			<coap:request-payload><![CDATA[some plain text contents]]></coap:request-payload>
+		</coap:request>
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
 	</flow>
+ 
+
+ 
     <flow name="coap-client-etsi-plugtest-TD_COAP_OBS_09">
-        <logger level="INFO" doc:name="Logger"/>
-        <set-payload value="test" encoding="UTF-8" mimeType="text/plain" doc:name="Set Payload"/>
-        <coap-client:put config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="bring resource into defined state"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-        <set-payload value="09" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-            <request-reply storePrefix="OBS_09" timeout="30000" doc:name="Request-Reply">
-                <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
-                <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-09" connector-ref="VM" doc:name="obs-reply-09"/>
-            </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
-        <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
-        <logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be Content" expression="#[flowVars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
-        <set-payload value="Test OK" doc:name="Set Payload"/>
+		<logger level="INFO" doc:name="Logger"/>
+		<coap:request doc:name="Put /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="PUT" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-options contentFormat="0" />
+			<coap:request-payload ><![CDATA[some plain text contents]]></coap:request-payload>
+		</coap:request>
+		<logger level="INFO" doc:name="Logger"/>
+		<validation:is-true doc:name="responseType == 'ACKNOWLEDGEMENT'" doc:id="bdb9980e-6931-4d29-8fb9-9a45a87533d6" message="CoAP PUT responseType should be ACKNOWLEDGEMENT" config-ref="Validation_Configuration" expression="#[ attributes.responseType == 'ACKNOWLEDGEMENT' ]"/>
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP PUT response code should be CHANGED" expression="#[attributes.responseCode == 'CHANGED']" doc:name="Validation coap.response.code" />
+		<logger level="INFO" doc:name="Logger"/>
+        <os:store doc:name="reset notification_nr" doc:id="51479619-d495-417a-a6fd-f5fb1941f1cb" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="94db1730-0a88-4e7d-bceb-7d852931d152" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="5a79f087-34ef-4027-abfa-6619fcea489d" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="06eea998-fe05-4041-b0d2-27da7a3e048f" config-ref="VM_Config" timeout="60"/>
+
+		<os:store doc:name="notification_count" doc:id="0c60cec1-ec07-45f3-ae82-a6b30dd7b4f6" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[6]]]></os:value>
+		</os:store>
+		
+		<coap:request doc:name="Put /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="PUT" host="#[vars.host]" port="#[vars.port]" path="/obs">
+			<coap:request-options contentFormat="0" />
+			<coap:request-payload ><![CDATA[some other plain text contents]]></coap:request-payload>
+		</coap:request>
+		<logger level="INFO" doc:name="Logger"/>
+		<validation:is-true doc:name="responseType == 'ACKNOWLEDGEMENT'" doc:id="138ca80e-20e3-4ebc-b35b-60c35bbfc71d" message="CoAP PUT responseType should be ACKNOWLEDGEMENT" config-ref="Validation_Configuration" expression="#[ attributes.responseType == 'ACKNOWLEDGEMENT' ]"/>
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP PUT response code should be CHANGED" expression="#[attributes.responseCode == 'CHANGED']" doc:name="Validation coap.response.code" />
+		
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b974ab11-515a-4cfb-8bae-abc005c75abc" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="9f0040e6-2180-4783-bd68-63909cd85b51" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="8b2f83ed-0fe3-4203-ab67-e5fd4c7a1482" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="38e29f18-cf12-4090-a4e7-ba87314fc327" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="a8c75e48-9149-4c30-885f-1095c29b4647" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'CONFIRMABLE'" doc:id="ef1717c2-04ee-4d79-a06b-e5efc1a80c5b" message="CoAP responseType should be CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]"/>
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</otherwise>
+			</choice>
+		</foreach>
+		<os:store doc:name="notification_count" doc:id="d12c9f5f-958f-48f6-96c1-1e5f1584d7ff" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[7]]]></os:value>
+		</os:store>
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="893f645e-c795-4db2-a3a6-de221495f956" config-ref="VM_Config" timeout="60"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
     </flow>
-	
+    
+ 	
 	<flow name="coap-client-etsi-plugtest-TD_COAP_OBS_10">
 		
 		<logger level="INFO" doc:name="Logger"/>
-        <coap-client:start-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-        <set-payload value="10" doc:name="Set Payload"/>
-        <enricher doc:name="Message Enricher">
-	        <request-reply storePrefix="OBS_10" timeout="30000" doc:name="Request-Reply">
-	            <vm:outbound-endpoint exchange-pattern="one-way" path="obs-request" connector-ref="VM" doc:name="obs-request"/>
-	            <vm:inbound-endpoint exchange-pattern="one-way" path="obs-reply-10" connector-ref="VM" doc:name="obs-reply-10"/>
-	        </request-reply>
-            <enrich source="#[message.inboundProperties.response_code]" target="#[flowVars.response_code]"/>
-            <enrich source="#[payload]" target="#[payload]"/>
-        </enricher>
- 	    <coap-client:stop-observe config-ref="ETSI-Plugtest_Client" host="#[sessionVars.host]" port="#[sessionVars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+        <os:store doc:name="reset notification_nr" doc:id="488a93a4-8ae8-4017-94ec-4c35c1181c8a" key="NOTIFICATION_NR" objectStore="parameters">
+			<os:value><![CDATA[#[0]]]></os:value>
+		</os:store>
+		<os:store doc:name="notification_count" doc:id="d8be2e37-3ff4-4c87-b685-847d11d6a118" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[3]]]></os:value>
+		</os:store>
+		<os:clear doc:name="Clear" doc:id="34af0e60-8d88-4724-9219-f350e7871222" objectStore="notifications"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="3bcdd525-fbd2-42ab-8b71-f098f976ec0f" config-ref="VM_Config" timeout="60"/>
+
+		<os:store doc:name="notification_count" doc:id="7aad9cfb-d80c-4643-885c-eef5da97df2e" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[6]]]></os:value>
+		</os:store>
+		<coap:request doc:name="Get /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="GET" host="#[vars.host]" port="#[vars.port]" path="/obs">
+		</coap:request>
 		<logger level="INFO" doc:name="Logger"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be Content" expression="#[flowVars.response_code == '2.05']" doc:name="Validation coap.response.code"/>
-	    <set-payload value="Test OK" doc:name="Set Payload"/>
+		<validation:is-true doc:name="responseType == 'ACKNOWLEDGEMENT'" doc:id="666bb1c4-3a8e-4fa1-9f1f-9891812dab97" message="CoAP PUT responseType should be ACKNOWLEDGEMENT" config-ref="Validation_Configuration" expression="#[ attributes.responseType == 'ACKNOWLEDGEMENT' ]"/>
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP GET response code should be CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP GET response observe should be null" expression="#[ attributes.observe == null ]" doc:name="observe" />
+		<validation:is-true config-ref="Validation_Configuration" message="CoAP GET response content_format should be text/plain" expression="#[attributes.options.contentFormat == 0 ]" doc:name="Validation content format" />
+		
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="392d253e-fa29-40db-8f7d-6ef824e4105c" config-ref="VM_Config" timeout="60"/>
+		<os:retrieve-all doc:name="notifications" doc:id="8aa22fd0-9d0a-4ad8-9082-ec0d98903958" objectStore="notifications" />
+		<foreach doc:name="For Each" doc:id="27026e54-ba26-40ea-a94e-e1acc54526f3" collection="#[dw::Core::entriesOf(payload)]">
+			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
+			<choice doc:name="Choice" doc:id="38282cfb-2f9a-4298-ace8-91c1ae320a56" >
+				<when expression="#[payload.value.notification == 1]">
+					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="a46613ae-e41e-4cd7-9e66-202ba6a14b10" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</when>
+				<otherwise >
+					<validation:is-true doc:name="responseType == 'CONFIRMABLE'" doc:id="f117bc95-0de7-4800-b6bc-c22f9d423824" message="CoAP responseType should be CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'CONFIRMABLE' ]"/>
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[payload.value.responseCode == 'CONTENT']" doc:name="Validation coap.response.code" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="1" doc:name="Validation payload not empty" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be &gt; 0" expression="#[ payload.value.observe &gt; 0 ]" doc:name="observe" />
+					<validation:is-true config-ref="Validation_Configuration" message="CoAP response content_format should be text/plain" expression="#[payload.value.contentFormat == 0 ]" doc:name="Validation content format" />
+				</otherwise>
+			</choice>
+		</foreach>
+		<os:store doc:name="notification_count" doc:id="10adbdc4-ee3a-4dd7-84ac-43c4b4161b07" key="COUNT" objectStore="parameters">
+			<os:value ><![CDATA[#[7]]]></os:value>
+		</os:store>
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b92b2acc-7486-45d2-9842-8478c6538975" config-ref="VM_Config" timeout="60"/>
+		<set-payload value="Test OK" doc:name="Set Payload" mimeType="text/plain"/>
 	</flow>
-	-->
+
 </mule>

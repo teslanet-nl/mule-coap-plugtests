@@ -16,18 +16,18 @@ http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/fil
 	<sub-flow name="coap-client-etsi-plugtest-block-all">
 		
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_01" doc:name="TD_COAP_BLOCK_01"/>
-		<set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_BLOCK_01: ' ++ payload ]" doc:name="Variable"/>
+		<set-variable variableName="blockResults" value="#[ output text/plain --- '\nTD_COAP_BLOCK_01: ' ++ payload ]" doc:name="Variable"/>
 		
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_02" doc:name="TD_COAP_BLOCK_02"/>
-		<set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_BLOCK_02: ' ++ payload ]" doc:name="Variable"/>
+		<set-variable variableName="blockResults" value="#[ output text/plain --- vars.blockResults ++ '\nTD_COAP_BLOCK_02: ' ++ payload ]" doc:name="Variable"/>
 		
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_03" doc:name="TD_COAP_BLOCK_03"/>
-		<set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_BLOCK_03: ' ++ payload ]" doc:name="Variable"/>
+		<set-variable variableName="blockResults" value="#[ output text/plain --- vars.blockResults ++ '\nTD_COAP_BLOCK_03: ' ++ payload ]" doc:name="Variable"/>
 		
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_04" doc:name="TD_COAP_BLOCK_04"/>
-		<set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_BLOCK_04: ' ++ payload ]" doc:name="Variable"/>
+		<set-variable variableName="blockResults" value="#[ output text/plain --- vars.blockResults ++ '\nTD_COAP_BLOCK_04: ' ++ payload ]" doc:name="Variable"/>
 		
-        <set-payload value="#[vars.results]" doc:name="Set Payload" mimeType="text/plain"/>
+        <set-payload value="#[vars.blockResults]" doc:name="Set Payload" mimeType="text/plain"/>
 		
 	</sub-flow>
 	
@@ -66,7 +66,7 @@ http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/fil
 	<sub-flow name="coap-client-etsi-plugtest-TD_COAP_BLOCK_03">
 		<logger level="INFO" doc:name="Logger" />
 		<parse-template location="data/rfc7252.txt" doc:name="set large payload" outputMimeType="text/plain"/>
-		<coap:request requestCode="PUT" config-ref="ETSI-Plugtest_Client_block32" path="/large-update" doc:name="CoAP Put /large-update" host="#[vars.host]" port="#[vars.port]"/>
+		<coap:request requestCode="PUT" config-ref="ETSI-Plugtest_Client" path="/large-update" doc:name="CoAP Put /large-update" host="#[vars.host]" port="#[vars.port]"/>
 		<logger level="INFO" doc:name="Logger"/>
 
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
@@ -80,7 +80,7 @@ http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/fil
 		<parse-template location="data/rfc7252.txt" doc:name="set large payload" outputMimeType="text/plain"/>
 		
 		<logger level="INFO" doc:name="Logger"/>
-		<coap:request requestCode="POST" config-ref="ETSI-Plugtest_Client_block32" path="/large-create" doc:name="CoAP Post /large-create" host="#[vars.host]" port="#[vars.port]"/>
+		<coap:request requestCode="POST" config-ref="ETSI-Plugtest_Client" path="/large-create" doc:name="CoAP Post /large-create" host="#[vars.host]" port="#[vars.port]"/>
 		<logger level="INFO" doc:name="Logger"/>
 		
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>

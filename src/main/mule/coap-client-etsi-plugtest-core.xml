@@ -9,103 +9,71 @@ xmlns="http://www.mulesoft.org/schema/mule/core"
 http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd
 http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd">
-    <coap:client-config name="ETSI-Plugtest_Client" host="127.0.0.1" port="5683" doc:name="CoAP Client: Configuration" throwExceptionOnErrorResponse="false">
-		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true" />
-		</coap:endpoint>
-	</coap:client-config>
-    <coap:client-config name="ETSI-Plugtest_Client_block32" host="127.0.0.1" port="5683" doc:name="CoAP Client: Configuration">
-		<coap:endpoint >
-			<coap:udp-endpoint logCoapMessages="true" />
-		</coap:endpoint>
-	</coap:client-config>
-
-    <validation:config name="Validation_Configuration" doc:name="Validation Configuration"/>
-        
-    <coap:client-config name="dummy" doc:name="CoAP Client" host="127.0.0.1" />
-    
-	<sub-flow name="coap-client-etsi-plugtest-set-params">
-        <set-payload value="#[null]" doc:name="Set Payload"/>
-        <set-variable variableName="results" value="#[ 'Results:\n' ]" doc:name="Variable"/>
-        <set-variable variableName="host" value="#[attributes.queryParams.host default '127.0.0.1']" doc:name="set host"/>
-        <set-variable variableName="port" value="#[attributes.queryParams.port default 5683]" doc:name="set host"/>
-    </sub-flow>
     
     <sub-flow name="coap-client-etsi-plugtest-core-all" doc:id="db1bc31e-70f1-447f-9059-fdb45deeae0d">
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_01_10" doc:name="TD_COAP_CORE_01_10"/>
-        <set-variable variableName="results" value="#[ output text/plain --- (vars.results default '' ) ++ '\nTD_COAP_CORE_01: ' ++ payload]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[output text/plain --- '\nTD_COAP_CORE_01: ' ++ payload]" doc:name="Variable"/>
         
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_02" doc:name="TD_COAP_CORE_02"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_02: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_02: ' ++ payload]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_03" doc:name="TD_COAP_CORE_03"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_03: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_03: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_04" doc:name="TD_COAP_CORE_04"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_04: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_04: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_05" doc:name="TD_COAP_CORE_05"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_05: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_05: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_06" doc:name="TD_COAP_CORE_06"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_06: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_06: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_07" doc:name="TD_COAP_CORE_07"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_07: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_07: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_08" doc:name="TD_COAP_CORE_08"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_08: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_08: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_09_11" doc:name="TD_COAP_CORE_09_11"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_09: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_09: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_13" doc:name="TD_COAP_CORE_13"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_13: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_13: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_14" doc:name="TD_COAP_CORE_14"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_14: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_14: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_17" doc:name="TD_COAP_CORE_17"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_17: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_17: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_18" doc:name="TD_COAP_CORE_18"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_18: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_18: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_19" doc:name="TD_COAP_CORE_19"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_19: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_19: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_20" doc:name="TD_COAP_CORE_20"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_20: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_20: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_21" doc:name="TD_COAP_CORE_21"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_21: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_21: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_22" doc:name="TD_COAP_CORE_22"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_22: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_22: ' ++ payload ]" doc:name="Variable"/>
 
         <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_23" doc:name="TD_COAP_CORE_23"/>
-        <set-variable variableName="results" value="#[ output text/plain --- vars.results ++ '\nTD_COAP_CORE_23: ' ++ payload ]" doc:name="Variable"/>
+        <set-variable variableName="coreResults" value="#[ output text/plain --- vars.coreResults ++ '\nTD_COAP_CORE_23: ' ++ payload ]" doc:name="Variable"/>
 
-        <set-payload value="#[vars.results]" doc:name="Set Payload" mimeType="text/plain"/>
+        <set-payload value="#[vars.coreResults]" doc:name="Set Payload" mimeType="text/plain"/>
 	</sub-flow>
-	
-    <sub-flow name="coap-client-etsi-plugtest-all">
-
-		<flow-ref name="coap-client-etsi-plugtest-core-all" doc:name="TD_COAP_CORE_*"/>
-		<flow-ref name="coap-client-etsi-plugtest-link-all" doc:name="TD_COAP_LINK_*"/>
-		<flow-ref name="coap-client-etsi-plugtest-block-all" doc:name="TD_COAP_BLOCK_*"/>
-		<flow-ref name="coap-client-etsi-plugtest-observe-all" doc:name="TD_COAP_OBS_*"/>
-        
-        <set-payload value="#[vars.results]" doc:name="Set Payload"/>
-    </sub-flow >
-    
-    
+	   
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_01_10">
         <set-payload value="#[null]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request  requestCode="GET" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request  requestCode="GET" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
 		<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
@@ -120,7 +88,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[null]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="DELETE" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Delete /test" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="DELETE" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Delete /test" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'DELETED']" doc:name="Validation coap.response.code"/>
@@ -133,7 +101,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="Client request content" doc:name="Set Payload"  />
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options contentFormat="0" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -150,7 +118,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="Client request content" doc:name="Set Payload"  />
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request  requestCode="PUT" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
+        <coap:request  requestCode="PUT" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options contentFormat="0" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -166,7 +134,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request type="NON_CONFIRMABLE" requestCode="GET" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]" />
+        <coap:request type="NON_CONFIRMABLE" requestCode="GET" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Get /test" host="#[vars.host]" port="#[vars.post]" />
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
@@ -180,7 +148,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request type="NON_CONFIRMABLE" requestCode="DELETE" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Delete /test" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request type="NON_CONFIRMABLE" requestCode="DELETE" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Delete /test" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'DELETED']" doc:name="Validation coap.response.code"/>
@@ -193,7 +161,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="Client request content" doc:name="Set Payload"  />
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options contentFormat="0" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -210,8 +178,8 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="Client request content" doc:name="Set Payload"  />
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="POST"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
-			<coap:request-options contentFormat="0" />
+        <coap:request requestCode="POST"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Post /test" host="#[vars.host]" port="#[vars.post]">
+			<coap:request-options contentFormat="#[0]" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
@@ -226,7 +194,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/separate" doc:name="CoAP Get /separate" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/separate" doc:name="CoAP Get /separate" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
@@ -240,7 +208,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/seg1/seg2/seg3" doc:name="CoAP Get /seg1/seg2/seg3" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/seg1/seg2/seg3" doc:name="CoAP Get /seg1/seg2/seg3" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
@@ -254,7 +222,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[null]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/query" doc:name="CoAP Get /query" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/query" doc:name="CoAP Get /query" host="#[vars.host]" port="#[vars.post]">
             <coap:query-params >
 				<coap:query-param key="first" value="1" />
 				<coap:query-param key="second" value="2" />
@@ -274,7 +242,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client" path="/separate" doc:name="CoAP Get /separate" host="#[vars.host]" port="#[vars.post]" />
+        <coap:request requestCode="GET"  type="NON_CONFIRMABLE" config-ref="ETSI-Plugtest_Client-2" path="/separate" doc:name="CoAP Get /separate" host="#[vars.host]" port="#[vars.post]" />
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
@@ -284,10 +252,12 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     </sub-flow >
     
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_18">
-        <set-payload value="TD_COAP_CORE_18" doc:name="Set Payload" encoding="UTF-8" mimeType="text/plain"/>
+        <set-payload value="TD_COAP_CORE_18" doc:name="Set Payload" mimeType="text/plain"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="POST"   config-ref="ETSI-Plugtest_Client" path="/test" doc:name="CoAP Post /test" host="#[vars.host]" port="#[vars.post]" />
+        <coap:request requestCode="POST"   config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Post /test" host="#[vars.host]" port="#[vars.post]" >
+			<coap:request-options contentFormat="0" />
+		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CREATED" expression="#[attributes.responseCode == 'CREATED']" doc:name="Validation coap.response.code"/>
@@ -300,10 +270,12 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 
     
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_19">
-        <set-payload value="TD_COAP_CORE_19" doc:name="Set Payload" encoding="UTF-8" mimeType="text/plain"/>
+        <set-payload value="TD_COAP_CORE_19" doc:name="Set Payload" mimeType="text/plain"/>
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="POST"   config-ref="ETSI-Plugtest_Client" path="/location-query" doc:name="CoAP Post /location-query" host="#[vars.host]" port="#[vars.post]" />
+        <coap:request requestCode="POST"   config-ref="ETSI-Plugtest_Client-2" path="/location-query" doc:name="CoAP Post /location-query" host="#[vars.host]" port="#[vars.post]" >
+			<coap:request-options contentFormat="0"/>
+		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be unequal CREATED" expression="#[attributes.responseCode == 'CREATED']" doc:name="Validation coap.response.code"/>
@@ -320,7 +292,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/multi-format" doc:name="CoAP Get /multi-format" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/multi-format" doc:name="CoAP Get /multi-format" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options accept="0" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -335,7 +307,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         
         <set-payload value="#[null]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/multi-format" doc:name="CoAP Get /multi-format" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/multi-format" doc:name="CoAP Get /multi-format" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options accept="41" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -357,10 +329,10 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <logger level="INFO" doc:name="Logger"/>
         <set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::ETag::new()]" doc:name="emptyEtag" doc:id="f4075038-4115-4af1-af7b-306fb531af27" variableName="emptyEtag"/>
 		<set-payload value="cleared" doc:name="Set Payload" mimeType="text/plain"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]"/>
         <set-payload value="#[null]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
         <set-variable variableName="response1" value="#[payload]" doc:name="save response1"/>
         <set-variable variableName="etag1" value="#[attributes.options.etag default vars.emptyEtag]" doc:name="save etag1"/>
@@ -375,7 +347,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         
         <set-payload value="#[ null ]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options etags="#[[ vars.etag1 ]]" />
 		</coap:request>
        	<logger level="INFO" doc:name="Logger"/>
@@ -396,10 +368,10 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         	expression="#[ vars.etag2 == vars.etag1 ]" doc:name="Validation coap.opt.etag"/>
 
         <set-payload value="TD_COAP_CORE_21-changed-content" doc:name="Set Payload" mimeType="text/plain"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]"/>
         <set-payload value="#[null]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options etags="#[[ vars.etag1 ]]" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -425,7 +397,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <logger level="INFO" doc:name="Logger" />
 		<set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::ETag::new()]" doc:name="emptyEtag" doc:id="49ff6a74-8551-4a58-9244-99754d15635e" variableName="emptyEtag" />
 		<set-payload value="#[null]" doc:name="Set Payload"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]"/>
         <set-variable variableName="response1" value="#[payload]" doc:name="save response1"/>
         <set-variable variableName="etag1" value="#[attributes.options.etag default vars.emptyEtag]" doc:name="save etag1"/>
         <logger level="INFO" doc:name="Logger"/>
@@ -441,7 +413,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-variable variableName="request2" value="TD_COAP_CORE_22-Second-Request" doc:name="request2"/>        
         <set-payload value="#[vars.request2]" doc:name="Set Payload" mimeType="text/plain"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options ifMatch="#[[ vars.etag1 ]]" />
 		</coap:request>
         <set-variable variableName="response2" value="#[payload]" doc:name="save response2"/>
@@ -454,7 +426,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 
         <set-payload value="#[null]" doc:name="Set Payload"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options />
 		</coap:request>
         <set-variable variableName="response3" value="#[payload]" doc:name="save response3"/>
@@ -469,13 +441,13 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         	expression="#[vars.etag3 == vars.etag1 ]" doc:name="Validation coap.opt.etag"/>
         <validation:is-true config-ref="Validation_Configuration" 
         	message="CoAP response payload should be identical." 
-        	expression="#[vars.response3 ==  vars.request2 ]" doc:name="Validation coap.opt.etag"/>
+        	expression="#[vars.response3 as String ==  vars.request2 as String ]" doc:name="Validation response payload"/>
 
 		<!--  change the resource (internal server feature when Valid is returned) -->
-        <set-payload value="#[null]" doc:name="Set Payload"/>
+        <set-payload value="second put" doc:name="Set Payload"/>
 		<logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]">
-			<coap:request-options etags="#[[ vars.etag3 ]]" />
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
+			<coap:request-options/>
 		</coap:request>
        	<logger level="INFO" doc:name="Logger"/>
 
@@ -483,7 +455,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-variable variableName="request4" value="TD_COAP_CORE_22-Fourth-Request" doc:name="request4"/>        
         <set-payload value="#[vars.request4]" doc:name="Set Payload to request4" mimeType="text/plain"/>
 		<logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options ifMatch="#[vars.etag3]" />
 		</coap:request>
         <set-variable variableName="response4" value="#[payload]" doc:name="save response4"/>
@@ -500,13 +472,13 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_23">
         
-        <coap:request requestCode="DELETE"  config-ref="ETSI-Plugtest_Client" path="/create1" doc:name="CoAP Delete /create1, cleanup - just to be sure" host="#[vars.host]" port="#[vars.post]"/>
+        <coap:request requestCode="DELETE"  config-ref="ETSI-Plugtest_Client-2" path="/create1" doc:name="CoAP Delete /create1, cleanup - just to be sure" host="#[vars.host]" port="#[vars.post]"/>
         <logger level="INFO" doc:name="Logger"/>
 
         <set-variable variableName="request1" value="TD_COAP_CORE_23a" doc:name="request1"/>        
         <set-payload value="#[vars.request1]" doc:name="Set Payload to request1" mimeType="text/plain"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/create1" doc:name="CoAP Put /create1" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/create1" doc:name="CoAP Put /create1" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options ifNoneMatch="true" />
 		</coap:request>
        	<logger level="INFO" doc:name="Logger"/>
@@ -518,7 +490,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-variable variableName="request2" value="TD_COAP_CORE_23b" doc:name="request2"/>        
         <set-payload value="#[vars.request2]" doc:name="Set Payload to request2" mimeType="text/plain"/>
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client" path="/create1" doc:name="CoAP Put /create1" host="#[vars.host]" port="#[vars.post]">
+        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/create1" doc:name="CoAP Put /create1" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options ifNoneMatch="true" />
 		</coap:request>
        	<logger level="INFO" doc:name="Logger"/>
