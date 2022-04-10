@@ -370,7 +370,8 @@ http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mu
 			message="CoAP response payload should not be empty" value="#[payload]" min="1"
 			doc:name="Validation payload not empty"/>
 
-        <set-payload value="#['Test OK: ']" doc:name="Set Payload" mimeType="text/plain"/>
+        <validation:is-true doc:name="validation Payload contents" doc:id="6ccfac4f-58a9-40ff-aba2-fe38144be1b5" config-ref="Validation_Configuration" expression="#[payload == '/path/sub1' ]" message="CoAP response payload is unequal /path/sub1"/>
+		<set-payload value="#['Test OK: ' ++ payload]" doc:name="Set Payload" mimeType="text/plain"/>
 		<logger message="#[payload]" level="INFO" doc:name="Logger"/>
 
 	</sub-flow>

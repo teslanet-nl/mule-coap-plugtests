@@ -19,10 +19,11 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     
 	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" />
 	<sub-flow name="coap-client-etsi-plugtest-set-params">
-        <set-payload value="#[null]" doc:name="Set Payload"/>
-        <set-variable variableName="results" value="#[ 'Results:\n' ]" doc:name="Variable"/>
-        <set-variable variableName="host" value="#[attributes.queryParams.host default '127.0.0.1']" doc:name="set host"/>
-        <set-variable variableName="port" value="#[attributes.queryParams.port default 5683]" doc:name="set host"/>
+        <set-payload value="#[null]" doc:name="clear"/>
+        <set-variable variableName="results" value="#['Results:\n']" doc:name="results"/>
+        <set-variable variableName="host" value="#[attributes.queryParams.host default '127.0.0.1']" doc:name="host"/>
+        <set-variable variableName="port" value="#[attributes.queryParams.port default 5683]" doc:name="port"/>
+		<set-variable value="#[attributes.queryParams.port default 5685]" doc:name="port_obs_non" doc:id="933d9c46-8b4e-4cbf-a25a-e663e3446937" variableName="port_obs_non" />
     </sub-flow>
 	
     <sub-flow name="coap-client-etsi-plugtest-all" doc:id="41176ae0-babc-4604-8715-fb02577b4683">

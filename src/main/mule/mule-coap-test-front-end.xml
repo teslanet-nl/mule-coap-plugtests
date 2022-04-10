@@ -334,11 +334,6 @@ output application/json
  		<flow-ref doc:name="Flow Reference" doc:id="8eee5503-83df-41d3-a7f0-6d1672f143ba" name="coap-client-etsi-plugtest-set-params"/>
 		<flow-ref doc:name="Flow Reference" doc:id="162c8c9a-0a34-455d-afcf-4396af7e758a" name="coap-client-etsi-plugtest-TD_COAP_OBS_09"/>
     </flow>
-    <flow name="get:\etsi-plugtest\observe\TD_COAP_OBS_10:mule-coap-test-front-end-config">
-        <logger level="INFO" message="get:\etsi-plugtest\observe\TD_COAP_OBS_10:mule-coap-test-front-end-config" />
- 		<flow-ref doc:name="Flow Reference" doc:id="bcde8054-f5d0-4404-82ed-87e433d72660" name="coap-client-etsi-plugtest-set-params"/>
-		<flow-ref doc:name="Flow Reference" doc:id="8e606e32-8d88-4176-b897-e69c26e1e149" name="coap-client-etsi-plugtest-TD_COAP_OBS_10"/>
-    </flow>
     <flow name="get:\etsi-plugtest\core\all:mule-coap-test-front-end-config">
         <logger level="INFO" message="get:\etsi-plugtest\core\all:mule-coap-test-front-end-config" />
 		<flow-ref name="coap-client-etsi-plugtest-set-params" />

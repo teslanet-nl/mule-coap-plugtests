@@ -414,7 +414,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[vars.request2]" doc:name="Set Payload" mimeType="text/plain"/>
         <logger level="INFO" doc:name="Logger"/>
         <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
-			<coap:request-options ifMatch="#[[ vars.etag1 ]]" />
+			<coap:request-options ifMatch="#[[ vars.etag1 ]]" contentFormat="0"/>
 		</coap:request>
         <set-variable variableName="response2" value="#[payload]" doc:name="save response2"/>
         <set-variable variableName="etag2" value="#[attributes.options.etag default vars.emptyEtag]" doc:name="save etag2"/>
@@ -447,7 +447,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="second put" doc:name="Set Payload"/>
 		<logger level="INFO" doc:name="Logger"/>
         <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
-			<coap:request-options/>
+			<coap:request-options contentFormat="0"/>
 		</coap:request>
        	<logger level="INFO" doc:name="Logger"/>
 
@@ -456,12 +456,12 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="#[vars.request4]" doc:name="Set Payload to request4" mimeType="text/plain"/>
 		<logger level="INFO" doc:name="Logger"/>
         <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
-			<coap:request-options ifMatch="#[vars.etag3]" />
+			<coap:request-options ifMatch="#[vars.etag3]" contentFormat="0"/>
 		</coap:request>
         <set-variable variableName="response4" value="#[payload]" doc:name="save response4"/>
         <set-variable variableName="etag4" value="#[attributes.options.etag default vars.emptyEtag]" doc:name="save etag4"/>
        	<logger level="INFO" doc:name="Logger"/>
-        <validation:is-false config-ref="Validation_Configuration" message="CoAP result shold be failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
+        <validation:is-false config-ref="Validation_Configuration" message="CoAP result should be failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
         <validation:is-true config-ref="Validation_Configuration" 
         	message="CoAP response code should be PRECONDITION_FAILED" 
         	expression="#[attributes.responseCode == 'PRECONDITION_FAILED' ]" doc:name="Validation coap.response.code"/>
