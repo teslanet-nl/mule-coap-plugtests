@@ -29,7 +29,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		</coap:endpoint>
 	</coap:client-config>
 	<flow name="coap-client-etsi-plugtest-obs-reply">
-        <coap:response-handler doc:name="obs-handler" config-ref="ETSI-Plugtest_Client-2" handlerName="obs-handler"/>
+        <coap:response-listener doc:name="obs-handler" config-ref="ETSI-Plugtest_Client-2" responseHandler="obs-handler"/>
         <logger level="INFO" doc:name="Logger" doc:id="0f1bbe84-dc7f-4628-b2aa-c9207346bfc5" />
 		<os:retrieve doc:name="notification_nr" doc:id="1d16a83d-f84d-4c67-8307-3d11db95aaba" key="NOTIFICATION_NR" objectStore="parameters" target="notification_nr">
 			<os:default-value ><![CDATA[#[0]]]></os:default-value>
