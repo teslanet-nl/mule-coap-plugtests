@@ -1,0 +1,37 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_23</h3>
+  <p>
+    Perform PUT transaction containing the If-None-Match option (CON mode)
+        Server should offer a /create1 resource, which does not exist and which can be
+        created by the client. Client &amp; server supports If-Non-Match.
+  </p>
+  <p><pre><code>
+  Client is requested to send a confirmable PUT request to server’s resource so as to atomically create the resource.
+  The first request sent request by the client contains:
+    Type = 0 (CON);
+    Code = 3 (PUT);
+    Option Type=If-None-Match;
+    An arbitrary payload.
+  Server sends response on first request containing:
+    Code = 65 (2.01 Created).
+  Client displays the response and the server created a new resource.
+  The second request sent by the client contains:
+    Type = 0 (CON)
+    Code = 3 (PUT);
+    Option Type=If-None-Match;
+    An arbitrary payload.
+  Server sends response on second request containing:       
+    Code = 140 (4.12 Precondition Failed).
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_23">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

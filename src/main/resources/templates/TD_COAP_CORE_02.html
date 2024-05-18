@@ -1,0 +1,25 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_02</h3>
+  <p>
+    Perform DELETE transaction (CON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a DELETE request with:
+    Type = 0(CON);
+    Code = 4(DELETE).
+  Server sends response containing:
+    Code = 66(2.02 Deleted);
+    The same Message ID as that of the request sent by the client. 
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_02">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

@@ -118,7 +118,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         <set-payload value="Client request content" doc:name="Set Payload"  />
         
         <logger level="INFO" doc:name="Logger"/>
-        <coap:request  requestCode="PUT" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Put /test" host="#[vars.host]" port="#[vars.post]">
+        <coap:request  requestCode="POST" config-ref="ETSI-Plugtest_Client-2" path="/test" doc:name="CoAP Post /test" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options contentFormat="0" />
 		</coap:request>
         <logger level="INFO" doc:name="Logger"/>
@@ -327,7 +327,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_21">
         
         <logger level="INFO" doc:name="Logger"/>
-        <set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::ETag::new()]" doc:name="emptyEtag" doc:id="f4075038-4115-4af1-af7b-306fb531af27" variableName="emptyEtag"/>
+        <set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::new()]" doc:name="emptyEtag" doc:id="f4075038-4115-4af1-af7b-306fb531af27" variableName="emptyEtag"/>
 		<set-payload value="cleared" doc:name="Set Payload" mimeType="text/plain"/>
         <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]"/>
         <set-payload value="#[null]" doc:name="Set Payload"/>
@@ -395,7 +395,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     <sub-flow name="coap-client-etsi-plugtest-TD_COAP_CORE_22">
         
         <logger level="INFO" doc:name="Logger" />
-		<set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::ETag::new()]" doc:name="emptyEtag" doc:id="49ff6a74-8551-4a58-9244-99754d15635e" variableName="emptyEtag" />
+		<set-variable value="#[java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::new()]" doc:name="emptyEtag" doc:id="49ff6a74-8551-4a58-9244-99754d15635e" variableName="emptyEtag" />
 		<set-payload value="#[null]" doc:name="Set Payload"/>
         <coap:request requestCode="GET"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Get /validate" host="#[vars.host]" port="#[vars.post]"/>
         <set-variable variableName="response1" value="#[payload]" doc:name="save response1"/>
@@ -412,8 +412,8 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         
         <set-variable variableName="request2" value="TD_COAP_CORE_22-Second-Request" doc:name="request2"/>        
         <set-payload value="#[vars.request2]" doc:name="Set Payload" mimeType="text/plain"/>
-        <logger level="INFO" doc:name="Logger"/>
-        <coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
+        <logger level="INFO" doc:name="Logger" />
+		<coap:request requestCode="PUT"  config-ref="ETSI-Plugtest_Client-2" path="/validate" doc:name="CoAP Put /validate" host="#[vars.host]" port="#[vars.post]">
 			<coap:request-options ifMatch="#[[ vars.etag1 ]]" contentFormat="0"/>
 		</coap:request>
         <set-variable variableName="response2" value="#[payload]" doc:name="save response2"/>
@@ -466,7 +466,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         	message="CoAP response code should be PRECONDITION_FAILED" 
         	expression="#[attributes.responseCode == 'PRECONDITION_FAILED' ]" doc:name="Validation coap.response.code"/>
         
-        <set-payload value="#['Test OK: ' ++ vars.etag1.valueAsHexString ++ ' ; ' ++ vars.etag2.valueAsHexString ++ ' ; ' ++ vars.etag3.valueAsHexString ++ ' ; ' ++ vars.etag4.valueAsHexString]" doc:name="Set Payload" mimeType="text/plain"/>       
+        <set-payload value="#['Test OK: ' ++ vars.etag1.valueAsHexString ++ ' ; ' &#10;++ vars.etag2.valueAsHexString ++ ' ; ' &#10;++ vars.etag3.valueAsHexString ++ ' ; ' &#10;++ attributes.responseCode]" doc:name="Set Payload" mimeType="text/plain"/>       
  
     </sub-flow>
     
@@ -499,6 +499,6 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
         	message="CoAP response code should be PRECONDITION_FAILED" 
         	expression="#[attributes.responseCode == 'PRECONDITION_FAILED' ]" doc:name="Validation coap.response.code"/>
         
-        <set-payload value="#['Test OK:' ++ ( attributes.responseCode default 'empty' )]" doc:name="Set Payload"/>       
+        <set-payload value="#['Test OK: ' ++ ( attributes.responseCode default 'empty' )]" doc:name="Set Payload"/>       
     </sub-flow>
 </mule>

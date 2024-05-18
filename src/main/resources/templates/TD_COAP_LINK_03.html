@@ -1,0 +1,30 @@
+<html>
+<body>
+
+  <h3>TD_COAP_LINK_03</h3>
+  <p>
+    Handle empty prefix value strings.
+        Client supports Core Link Format.
+        Server supports Core Link Format.
+        Server offers different types of resources (Type1, Type2).
+        Server offers resources with no type (i.e. no rt attribute).
+  </p>
+  <p><pre><code>
+  Client is requested to retrieve Server’s list of resources matching an rt empty value.
+  Client sends a GET request to Server for /.well-known/core esource containing:
+    URI-Query indicating rt='*'.
+  Server sends response containing:
+    Content-format option indicating 40 (application/link-format);
+    Payload indicating only the links having an rt attribute.
+  Client displays the list of resources with rt attribute available on Server.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_LINK_03">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

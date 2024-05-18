@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+  <head>
+    <meta charset="utf-8">
+    <title>ETSI CoAP Plugtests</title>
+    <link rel="icon" type="image/svg" href="/icon.svg">
+    <style>
+        body {
+  font-family: Arial, Helvetica, sans-serif;
+        
+        }
+        
+        .container {
+            display: grid;
+            grid-template-areas:
+                "header header"
+                "sidebar content";
+            grid-template-columns: 1fr 3fr;
+            grid-template-rows: auto 1fr;
+            height: calc(100vh - 40px);
+            gap: 20px;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+            font: Arial, Helvetica, sans-serif;
+        }
+            
+        header {
+            grid-area: header;
+            background-color: #bbb;
+            border-radius: 5px;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: white;
+        }
+
+        article {
+            grid-area: content;
+            overflow: hidden;
+        }
+
+        nav {
+            grid-area: sidebar;
+            overflow: scroll;
+        }
+
+        footer {
+            grid-area: onder;
+        }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .responsive-iframe {
+            position: relative;
+            top: 0px;
+            left: 0px;
+            bottom: 0px;
+            right: 0px;
+            width: 100%;
+            height: 100%;
+            border: none;
+            }
+            
+        .logo {
+          float: left;
+          vertical-align: middle;
+          width: 100px;
+        }
+    </style>
+    </header>
+<body>
+<div class="container">
+  <header>
+    <img class="logo" src="/icon.svg" />
+    <h1>ETSI CoAP Plugtests</h1>
+    <p>
+      CoAP Plugtests as defined in
+      <a href="https://portal.etsi.org/cti/downloads/TestSpecifications/IoT_CoAP_3_Plugtests_TestDescriptions_v005.pdf">ETSI CTI Plugtests Guide V0.0.13 (2012-11)</a>
+    </p>
+  </header>
+  <nav>
+      <ul>
+        <li><a href="settings" target="iframe_a">Server settings</a></li>
+        <li>Test core functions:</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_01" target="iframe_a">TD_COAP_CORE_01</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_02" target="iframe_a">TD_COAP_CORE_02</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_03" target="iframe_a">TD_COAP_CORE_03</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_04" target="iframe_a">TD_COAP_CORE_04</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_05" target="iframe_a">TD_COAP_CORE_05</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_06" target="iframe_a">TD_COAP_CORE_06</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_07" target="iframe_a">TD_COAP_CORE_07</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_08" target="iframe_a">TD_COAP_CORE_08</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_09" target="iframe_a">TD_COAP_CORE_09</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_10" target="iframe_a">TD_COAP_CORE_10</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_11" target="iframe_a">TD_COAP_CORE_11</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_13" target="iframe_a">TD_COAP_CORE_13</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_14" target="iframe_a">TD_COAP_CORE_14</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_17" target="iframe_a">TD_COAP_CORE_17</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_18" target="iframe_a">TD_COAP_CORE_18</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_19" target="iframe_a">TD_COAP_CORE_19</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_20" target="iframe_a">TD_COAP_CORE_20</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_21" target="iframe_a">TD_COAP_CORE_21</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_22" target="iframe_a">TD_COAP_CORE_22</a></li>
+        <li><a href="plugtest/TD_COAP_CORE_23" target="iframe_a">TD_COAP_CORE_23</a></li>
+        <li><a href="plugtest/all_core" target="iframe_a">All Core plugtests</a></li>
+        <li>Test support of CoRE Link Format:</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_01" target="iframe_a">TD_COAP_LINK_01</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_02" target="iframe_a">TD_COAP_LINK_02</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_03" target="iframe_a">TD_COAP_LINK_03</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_04" target="iframe_a">TD_COAP_LINK_04</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_05" target="iframe_a">TD_COAP_LINK_05</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_06" target="iframe_a">TD_COAP_LINK_06</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_07" target="iframe_a">TD_COAP_LINK_07</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_08" target="iframe_a">TD_COAP_LINK_08</a></li>
+        <li><a href="plugtest/TD_COAP_LINK_09" target="iframe_a">TD_COAP_LINK_09</a></li>
+        <li><a href="plugtest/all_link" target="iframe_a">All CoRE Link Format plugtests</a></li>
+        <li>Test support of Blockwise transfers.</a></li>
+        <li><a href="plugtest/TD_COAP_BLOCK_01" target="iframe_a">TD_COAP_BLOCK_01</a></li>
+        <li><a href="plugtest/TD_COAP_BLOCK_02" target="iframe_a">TD_COAP_BLOCK_02</a></li>
+        <li><a href="plugtest/TD_COAP_BLOCK_03" target="iframe_a">TD_COAP_BLOCK_03</a></li>
+        <li><a href="plugtest/TD_COAP_BLOCK_04" target="iframe_a">TD_COAP_BLOCK_04</a></li>
+        <li><a href="plugtest/all_block" target="iframe_a">All Blockwise plugtests</a></li>
+        <li>Test support of Observing Resources.</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_01" target="iframe_a">TD_COAP_OBS_01</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_02" target="iframe_a">TD_COAP_OBS_02</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_06" target="iframe_a">TD_COAP_OBS_06</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_07" target="iframe_a">TD_COAP_OBS_07</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_08" target="iframe_a">TD_COAP_OBS_08</a></li>
+        <li><a href="plugtest/TD_COAP_OBS_09" target="iframe_a">TD_COAP_OBS_09</a></li>
+        <li><a href="plugtest/all_obs" target="iframe_a">All Observe plugtests</a></li>
+        <li>All plugtests:</li>
+        <li><a href="plugtest/all" target="iframe_a">Run all plugtests</a></li>
+      </ul>
+    </nav>
+  <article>
+    <iframe class="responsive-iframe" name="iframe_a" src="no_test.html"/>
+  </article>
+</div>
+
+</body>
+</html>

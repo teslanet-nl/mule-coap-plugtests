@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <title>CSS Grid starting point</title>
+    <style>
+        body {
+  font-family: Arial, Helvetica, sans-serif;
+        
+        }
+        
+        .container {
+            display: grid;
+            grid-template-areas:
+                "header header"
+                "sidebar content";
+            grid-template-columns: 1fr 4fr;
+            grid-template-rows: auto 1fr;
+            height: calc(100vh - 40px);
+            gap: 20px;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+            border: 2px solid rgb(79,185,227);
+            font: Arial, Helvetica, sans-serif;
+
+
+        }
+            
+
+
+            
+        header {
+            grid-area: header;
+            background-color: #bbb;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: white;
+            border-radius: 5px;
+        }
+
+        article {
+            grid-area: content;
+            overflow: hidden;
+        }
+
+        nav {
+            grid-area: sidebar;
+            overflow: scroll;
+        }
+
+        footer {
+            grid-area: onder;
+        }
+
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .responsive-iframe {
+            position: relative;
+            top: 0px;
+            left: 0px;
+            bottom: 0px;
+            right: 0px;
+            width: 100%;
+            height: 100%;
+            border: none;
+            }
+            
+        .logo {
+          float:left;
+          vertical-align: middle;
+          width: 100px;
+        }
+
+    </style>
+  </head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <img class="logo" src="https://cdn.sstatic.net/Sites/stackoverflow/company/img/logos/so/so-icon.svg"/>
+            <h1>ETSI CoAP Plugtests</h1>
+            <p>
+            CoAP Plugtests as defined in
+            <a href="https://portal.etsi.org/cti/downloads/TestSpecifications/IoT_CoAP_3_Plugtests_TestDescriptions_v005.pdf">ETSI CTI Plugtests Guide V0.0.13 (2012-11)</a>
+            </p>
+
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="https://teslanet.nl/cobben" target="iframe_a">All</a></li>
+                <li>Core tests</a></li>
+                <li><a href="https://teslanet.nl" target="iframe_a">All Core tests</a></li>
+                <li><a href="plugtest/TD_COAP_CORE_01" target="iframe_a">TD_COAP_CORE_01</a></li>
+                <li><a href="plugtest/TD_COAP_CORE_02" target="iframe_a">TD_COAP_CORE_02</a></li>
+                <li><a href="plugtest/TD_COAP_CORE_03" target="iframe_a">TD_COAP_CORE_03</a></li>
+            </ul>
+        </nav>
+        <article><iframe class="responsive-iframe" name="iframe_a" src="https://teslanet.nl"/></article>
+    </div>
+</body>
+
+</html>

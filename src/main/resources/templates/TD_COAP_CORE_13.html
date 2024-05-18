@@ -1,0 +1,28 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_13</h3>
+  <p>
+    Perform GET transaction containing several URI-Path options (CON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a confirmable GET request to server’s resource
+  The request sent by the client contains:
+    Type = 0 (CON);
+    Code = 1 (GET);
+    Option type = URI-Path (one for each path segment), not containing ‘/’ symbol.
+  Server sends response containing:
+    Code = 69 (2.05 content);
+    Not empty Payload;
+    Content format option.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_13">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

@@ -1,0 +1,25 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_01</h3>
+  <p>
+    Perform GET transaction (CON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a GET request with:
+    Type = 0(CON);
+    Code = 1(GET).
+  Server sends response containing:
+    Code = 69(2.05 Content);
+    The same Message ID as that of the request sent by the client Content format option.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_01">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

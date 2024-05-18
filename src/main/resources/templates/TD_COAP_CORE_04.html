@@ -1,0 +1,28 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_04</h3>
+  <p>
+    Perform POST transaction (CON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a POST request with:
+    Type = 0(CON);
+    Code = 2(POST);
+    An arbitrary payload;
+    Content format option.
+  Server displays received information.
+  Server sends response containing:
+    Code = 65(2.01 Created) or 68 (2.04 changed);
+    The same Message ID as that of the request sent by the client.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_04">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

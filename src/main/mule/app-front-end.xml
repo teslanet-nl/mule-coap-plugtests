@@ -1,303 +1,327 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mule xmlns="http://www.mulesoft.org/schema/mule/core" 
+<mule xmlns:sockets="http://www.mulesoft.org/schema/mule/sockets" 
+xmlns:os="http://www.mulesoft.org/schema/mule/os" 
+xmlns:coap="http://www.teslanet.nl/schema/mule/coap" 
+xmlns="http://www.mulesoft.org/schema/mule/core" 
 xmlns:apikit="http://www.mulesoft.org/schema/mule/apikit" 
-xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" 
-xmlns:http="http://www.mulesoft.org/schema/mule/http" 
-xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-current.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/coap-client http://www.teslanet.nl/schema/mule/coap-client/1.0/mule-coap-client.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/apikit http://www.mulesoft.org/schema/mule/apikit/current/mule-apikit.xsd">
-    <!-- 
-    <http:listener-config name="HTTP_Listener_Configuration" host="0.0.0.0" port="8083" doc:name="HTTP Listener Configuration" connectionIdleTimeout="600000" />
-    <apikit:config name="Router" raml="mule-coap-test-front-end.raml" consoleEnabled="true" consolePath="console" keepRamlBaseUri="false" doc:name="Router" />
-    <apikit:mapping-exception-strategy name="ExceptionMapping">
-        <apikit:mapping statusCode="404">
-            <apikit:exception value="org.mule.module.apikit.exception.NotFoundException" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Resource not found" doc:name="Set Payload" />
-        </apikit:mapping>
-        <apikit:mapping statusCode="405">
-            <apikit:exception value="org.mule.module.apikit.exception.MethodNotAllowedException" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Method not allowed" doc:name="Set Payload" />
-        </apikit:mapping>
-        <apikit:mapping statusCode="415">
-            <apikit:exception value="org.mule.module.apikit.exception.UnsupportedMediaTypeException" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Unsupported media type" doc:name="Set Payload" />
-        </apikit:mapping>
-        <apikit:mapping statusCode="406">
-            <apikit:exception value="org.mule.module.apikit.exception.NotAcceptableException" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Not acceptable" doc:name="Set Payload" />
-        </apikit:mapping>
-        <apikit:mapping statusCode="400">
-            <apikit:exception value="org.mule.module.apikit.exception.BadRequestException" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Bad request" doc:name="Set Payload" />
-        </apikit:mapping>
-        <apikit:mapping statusCode="500">
-            <apikit:exception value="java.lang.Exception" />
-            <set-property propertyName="Content-Type" value="text/plain" doc:name="Property" />
-            <set-payload value="Internal server error." doc:name="Set Payload" />
-        </apikit:mapping>
-    </apikit:mapping-exception-strategy>
-    <flow name="app-front-end">
-        <http:listener config-ref="HTTP_Listener_Configuration" path="/*" doc:name="HTTP" />
-        <apikit:router config-ref="Router" doc:name="API Router" />
-        <exception-strategy ref="ExceptionMapping" doc:name="Reference Exception Strategy" />
+xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-current.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/coap-client http://www.teslanet.nl/schema/mule/coap-client/1.0/mule-coap-client.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/apikit http://www.mulesoft.org/schema/mule/apikit/current/mule-apikit.xsd
+http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/current/mule-coap.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/sockets/current/mule-sockets.xsd">
+
+    <http:listener-config name="mule-coap-test-front-end-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" readTimeout="120000"/>
+    </http:listener-config>
+
+  <http:request-config name="HTTP_Request_configuration" doc:name="HTTP Request configuration" doc:id="35d5135a-216f-41ea-9609-bb62a16db970" basePath="/api/etsi-plugtest/" responseTimeout="#[120000]">
+		<http:request-connection host="localhost" port="8081" connectionIdleTimeout="120000">
+			<http:client-socket-properties >
+				<sockets:tcp-client-socket-properties connectionTimeout="120000" clientTimeout="120000" />
+			</http:client-socket-properties>
+		</http:request-connection>
+	</http:request-config>
+	
+  <os:object-store name="frontend_store" doc:name="Object store" doc:id="b75a091d-e95b-4a02-9bd3-bc5cc6d2e1ac" persistent="false" />
+	<flow name="app-front-endFlow" doc:id="743897d6-8ff3-4d29-80d6-bec869949a1d" >
+    <http:listener doc:name="Listener" doc:id="0247e4d3-62ac-4e95-9b00-477f67b62c11" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/*"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="cf6d27c4-1e9f-4ff4-8911-60f8f41d221f" />
+    <parse-template doc:name="display results" doc:id="ea91ab57-2bf4-4d06-9d97-156d3d4ed1cf" location="templates/index.html" outputMimeType="text/html" />
+  </flow>
+  
+  <flow name="app-front-endFlow-icon" doc:id="42f47ec8-239c-4d7e-8f1a-75e2d9c49daa" >
+    <http:listener doc:name="Listener" doc:id="4f6eac91-f01b-4449-8c49-492518049d8f" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/icon.svg"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="c9310784-f0e3-45c6-8a8e-159826b8d8c5" />
+    <parse-template doc:name="icon" doc:id="ecdc2013-0f06-4eea-b199-2ae4c83efdef" location="templates/icon.svg" outputMimeType="image/svg+xml" />
+  </flow>
+  
+  <flow name="app-front-endFlow-no-test" doc:id="47a7807a-394e-4d86-843d-bdd9aa50d8dc" >
+    <http:listener doc:name="Listener" doc:id="7f138546-a189-4792-98c2-b68d4bca662b" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/no_test.html"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="eef69d9c-b706-4622-b9bc-5292f19167b8" />
+    <parse-template doc:name="no test" doc:id="0245bdd2-7523-4a80-a7e9-87286923ce53" location="templates/no_test.html" outputMimeType="text/html" />
+  </flow>
+  
+  <flow name="app-front-end-settings" doc:id="9ae048f8-b975-4c5d-aba3-f6005e2fa67f" >
+    <http:listener doc:name="Listener" doc:id="2c92ffbc-f07c-4c2c-a519-4db65f094913" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="f785bcbf-1cb0-4860-9187-ad0cdf8aa65d" />
+    <os:retrieve doc:name="Retrieve host" doc:id="c07b9f00-f433-4b82-91fb-f4fb936220c1" key="host" objectStore="frontend_store" target="host">
+			<os:default-value ><![CDATA[127.0.0.1]]></os:default-value>
+		</os:retrieve>
+		<os:retrieve doc:name="Retrieve" doc:id="67dfb3bc-f73b-4093-a964-e19efa336e46" key="port" objectStore="frontend_store" target="port">
+			<os:default-value ><![CDATA[5683]]></os:default-value>
+		</os:retrieve>
+		<set-variable value="#['']" doc:name="Set responsePayload" doc:id="5ee18283-c44a-4e7f-8ced-0e14fa1ec4be" variableName="responsePayload"/>
+		<parse-template doc:name="settings" doc:id="a15f1db7-39a5-4f46-a904-889397e63f8c" location="templates/settings.html" outputMimeType="text/html" />
+  </flow>
+  
+  <flow name="app-front-end-settings-server" doc:id="bd50569c-5b94-4619-8f8b-5ffff89780d9" >
+    <http:listener doc:name="Listener" doc:id="a2894b0e-22c7-4f27-8ce6-49bd5ca7edc1" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings/server"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="4f00af04-65f8-45e6-a96a-201dce72db51" />
+    <set-variable value="#[attributes.queryParams.host as String]" doc:name="Set host" doc:id="a4c9a81f-f007-4579-af46-7f8cec114073" variableName="host"/>
+		<set-variable value="#[attributes.queryParams.port as String]" doc:name="Set port" doc:id="050216ea-adc1-44f9-ae9e-55b6ea471f67" variableName="port"/>
+		<os:store doc:name="Store host" doc:id="94b667d0-f6fe-41f6-8b4a-df8219d09205" objectStore="frontend_store" key="host">
+			<os:value ><![CDATA[#[vars.host]]]></os:value>
+		</os:store>
+		<os:store doc:name="Store port" doc:id="b44a3bd4-c472-4fb9-ab44-47af20eda595" key="port" objectStore="frontend_store" >
+			<os:value ><![CDATA[#[vars.port]]]></os:value>
+		</os:store>
+		<set-variable value="Stored" doc:name="Set responsePayload" doc:id="934bb22f-5827-4add-bfd5-87f1113b612f" variableName="responsePayload" />
+		<parse-template doc:name="settings" doc:id="4c70be55-0a0b-4527-8011-a73e0f49dd3d" location="templates/settings.html" outputMimeType="text/html" />
+  </flow>
+  
+	<sub-flow name="app-front-end-runtest" doc:id="fe97c787-b116-49db-b7ca-72f9f8a02290">
+		<choice doc:name="Choice" doc:id="937635ac-8f98-4f13-8c5e-ec1c98768f22">
+					<when expression="#[!isEmpty( vars.testId) and !isEmpty( attributes.queryParams.run )]">
+				<os:retrieve doc:name="Retrieve host" doc:id="cb0bdc0f-246e-4584-a2ac-7e19592d5fbb" key="host" objectStore="frontend_store" target="host">
+					<os:default-value><![CDATA[127.0.0.1]]></os:default-value>
+				</os:retrieve>
+				<os:retrieve doc:name="Retrieve port" doc:id="a1b6b38b-1c23-43c5-91cd-33c7747f168f" key="port" objectStore="frontend_store" target="port">
+					<os:default-value><![CDATA[5683]]></os:default-value>
+				</os:retrieve>
+				<http:request method="GET" doc:name="Plugtest core" doc:id="e5229d44-1d19-495e-bbce-83f7b1c54b85" config-ref="HTTP_Request_configuration" path="#[vars.testPath]">
+					<http:uri-params><![CDATA[#[output application/java
+---
+{
+	'testId' : vars.testId
+}]]]></http:uri-params>
+					<http:query-params><![CDATA[#[output application/java
+---
+{
+	"host" : vars.host,
+	"port" : vars.port
+}]]]></http:query-params>
+				</http:request>
+						<set-variable value="#[payload]" doc:name="Set responsePayload1" doc:id="646ad8d4-4dea-4f04-90d3-afabd658819b" variableName="responsePayload" />
+					</when>
+				</choice>
+		<logger level="DEBUG" doc:name="Log response" doc:id="09066401-259e-4959-b8be-0be3bcef211e" />
+	</sub-flow>
+	<flow name="mule-coap-simple-client-put-flow" doc:id="ed7f0ee7-4cbf-46f3-a4a1-786d25600093" >
+        <http:listener doc:name="Listener" doc:id="65369b1d-6a7d-4ed1-9dfc-26a49d462cb6" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/plugtest/{testId}"/>
+		<logger level="DEBUG" doc:name="Logger" doc:id="afd9343c-8ab3-459b-ac64-ee77a01acf08" />
+		<set-variable value="#[attributes.uriParams.testId]" doc:name="Set testID" doc:id="6e5a6f6e-15ff-4a1b-a223-719b7d4d5d38" variableName="testID" />
+		<choice doc:name="Choice" doc:id="f6cc3550-5870-496c-a7a2-61bbbc352084">
+      <when expression="#[vars.testId == 'TD_COAP_CORE_01']">
+        <set-variable value="/core/TD_COAP_CORE_01" doc:name="Set testPath" doc:id="e00f8cb5-5df2-4c85-9cae-ce5285cdce7d" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="7a8cbca3-a8e9-4b4b-851f-59a7024e8232" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="773da647-cd3a-4f05-bbd3-81e9dd92c580" outputMimeType="text/html" location="templates/TD_COAP_CORE_01.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_02']">
+        <set-variable value="/core/TD_COAP_CORE_02" doc:name="Set testPath" doc:id="a27d65b4-ad0c-4055-afa7-87581b8203ef" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="5fc859f7-e9d5-426d-912f-50c6606b443f" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="1b10dc6c-a27a-4102-81a2-487624d9de25" outputMimeType="text/html" location="templates/TD_COAP_CORE_02.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_03']">
+        <set-variable value="/core/TD_COAP_CORE_03" doc:name="Set testPath" doc:id="6c4b8061-657e-453e-9c6b-bd69e78f5d81" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="7523ef23-7d99-4e37-9479-4c89bc23ce20" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="0e92b293-5d70-4d92-883f-2826176804f9" outputMimeType="text/html" location="templates/TD_COAP_CORE_03.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_04']">
+        <set-variable value="/core/TD_COAP_CORE_04" doc:name="Set testPath" doc:id="85363feb-7f9e-46f9-b09f-c47f04f4c583" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="750fc61c-f048-4329-836e-d05f6ecc9d56" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="83564f11-9a16-4794-93fc-d9942118143d" outputMimeType="text/html" location="templates/TD_COAP_CORE_04.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_05']">
+        <set-variable value="/core/TD_COAP_CORE_05" doc:name="Set testPath" doc:id="1ec79ba8-43ad-4d38-9902-9f0e2d915688" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="179b0a32-8eb7-49c8-9fcd-72a91d195d5a" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="ad1d3f09-3ed7-49ac-b5e3-2738f6255adf" outputMimeType="text/html" location="templates/TD_COAP_CORE_05.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_06']">
+        <set-variable value="/core/TD_COAP_CORE_06" doc:name="Set testPath" doc:id="2e856446-dba1-4bee-a3e7-9f23b530c901" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="7978164a-0392-4acd-b08c-667e74703f70" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="e7ccbeb8-eb82-4523-8e24-6a92f411af58" outputMimeType="text/html" location="templates/TD_COAP_CORE_06.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_07']">
+        <set-variable value="/core/TD_COAP_CORE_07" doc:name="Set testPath" doc:id="0abc0b5c-2336-4c43-8f81-16052543a73d" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="3d2da82a-02fd-44fb-a492-88075dc3f040" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="6d81097c-12c7-4f33-849c-df50921eb165" outputMimeType="text/html" location="templates/TD_COAP_CORE_07.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_08']">
+        <set-variable value="/core/TD_COAP_CORE_08" doc:name="Set testPath" doc:id="f698d383-ad89-4746-8cc6-3542eda90ee8" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="c76f0fa1-e615-412a-9cc1-44653ad22524" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="c84fa816-b718-4743-b6cc-41b8cf85a8fa" outputMimeType="text/html" location="templates/TD_COAP_CORE_08.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_09']">
+        <set-variable value="/core/TD_COAP_CORE_09" doc:name="Set testPath" doc:id="8d53d518-fd97-423f-b090-33f0ebb64f1b" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="474bcd6f-43b6-46ff-b9d6-a4e1b087e1b5" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="0886665c-34b6-4712-89d6-4ea869fd7e2f" outputMimeType="text/html" location="templates/TD_COAP_CORE_09.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_10']">
+        <set-variable value="/core/TD_COAP_CORE_10" doc:name="Set testPath" doc:id="949499ba-f6c1-4017-a253-3fdefca146c2" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="4889b876-4eed-439b-8637-312083cd0e4e" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="9bf3f5e9-232e-4dfe-af6c-17ad0a9e842c" outputMimeType="text/html" location="templates/TD_COAP_CORE_10.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_11']">
+        <set-variable value="/core/TD_COAP_CORE_11" doc:name="Set testPath" doc:id="67e4d7f3-64f0-4d7c-9b76-335201655278" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="4fd3fa53-0c60-4ca4-b3c7-6af3a7edcb43" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="53f89e20-7ac0-4d57-b34c-5dddffe724fd" outputMimeType="text/html" location="templates/TD_COAP_CORE_11.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_13']">
+        <set-variable value="/core/TD_COAP_CORE_13" doc:name="Set testPath" doc:id="919ae03e-c29b-4c7b-8033-05d079800a97" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="cd0467f0-25f7-473c-a27e-0d7cad7e27c9" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="52205d59-1586-43cb-bfa9-36a20aa56f17" outputMimeType="text/html" location="templates/TD_COAP_CORE_13.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_14']">
+        <set-variable value="/core/TD_COAP_CORE_14" doc:name="Set testPath" doc:id="99d5c639-e5b0-4cb0-95c4-0a335a8ed52a" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="7d61968d-b7e6-4534-af13-70b5c74baf2f" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="dcf160e3-a56d-428f-800d-464f5799b06f" outputMimeType="text/html" location="templates/TD_COAP_CORE_14.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_17']">
+        <set-variable value="/core/TD_COAP_CORE_17" doc:name="Set testPath" doc:id="e9db45f7-d99e-4686-ab32-d8345b2dec46" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="880fb7e3-10f0-4783-a394-3e952c6f968f" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="b55f4c76-90e2-4198-b092-1fd017a48d70" outputMimeType="text/html" location="templates/TD_COAP_CORE_17.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_18']">
+        <set-variable value="/core/TD_COAP_CORE_18" doc:name="Set testPath" doc:id="e438e7ee-1298-4d18-a7ba-e6a3a98e2527" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="6a5ed39d-5329-4078-83be-bba234629443" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="69e79203-7837-48f7-ab92-65234225c46f" outputMimeType="text/html" location="templates/TD_COAP_CORE_18.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_19']">
+        <set-variable value="/core/TD_COAP_CORE_19" doc:name="Set testPath" doc:id="a2cb52fd-db23-4cb5-ae5c-22ffa90cb9fa" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="f6d0d3e1-97d5-495e-b141-94e4b195e92e" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="b6ff3b87-1216-49d7-b8d3-229e90d608d7" outputMimeType="text/html" location="templates/TD_COAP_CORE_19.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_20']">
+        <set-variable value="/core/TD_COAP_CORE_20" doc:name="Set testPath" doc:id="536be1a9-3329-4fa6-bcf2-fde39bfe9454" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="d640d914-541b-438c-81a7-efb6efcca26a" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="fe04b779-5e10-40f0-aacc-6eb3d3d7649d" outputMimeType="text/html" location="templates/TD_COAP_CORE_20.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_21']">
+        <set-variable value="/core/TD_COAP_CORE_21" doc:name="Set testPath" doc:id="df9937d6-07b0-4751-9b82-7d1e7aeaeee3" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="83d9916a-dfa9-42b4-8964-617a60abc42e" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="dd183ab2-2803-4ea8-be14-d7b5b9a6b805" outputMimeType="text/html" location="templates/TD_COAP_CORE_21.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_22']">
+        <set-variable value="/core/TD_COAP_CORE_22" doc:name="Set testPath" doc:id="d200c3fa-8d60-4115-b067-a25deca05263" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="b6fc189c-19a4-4327-ad91-5d580af5eb3c" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="d6b748f2-4aec-4a0a-833c-386c4a182795" outputMimeType="text/html" location="templates/TD_COAP_CORE_22.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_CORE_23']">
+        <set-variable value="/core/TD_COAP_CORE_23" doc:name="Set testPath" doc:id="2c326335-6097-45ab-9d78-c09043d0d27a" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="609f9e07-0269-4c1a-9810-b65f47bd2c77" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="49f4dcb1-7a5f-4cad-8a6f-970b232b1007" outputMimeType="text/html" location="templates/TD_COAP_CORE_23.html"/>
+      </when>
+      <when expression="#[vars.testId == 'all_core']">
+        <set-variable value="/core/all" doc:name="Set testPath" doc:id="d5d38df1-f72f-4262-823f-2b0065288026" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="a329bf44-5501-4897-8d41-e4e54cefc7c8" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="354d2cdb-6e62-4db7-be4c-0d98d5eb37db" outputMimeType="text/html" location="templates/all_core.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_01']">
+        <set-variable value="/link/TD_COAP_LINK_01" doc:name="Set testPath" doc:id="e0364341-6152-4111-8db0-544ec5e79d86" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="53c00ba3-a8f3-44b2-941d-001ab5f3d580" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="290f975b-69f3-4eb5-8564-b7ef7394721b" outputMimeType="text/html" location="templates/TD_COAP_LINK_01.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_02']">
+        <set-variable value="/link/TD_COAP_LINK_02" doc:name="Set testPath" doc:id="ed7caadb-8286-4e56-bdf3-55b1f572d91b" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="c0875b87-e34f-428d-8bbb-741cc95b9b98" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="e001d392-0405-4885-9e68-1af58195389a" outputMimeType="text/html" location="templates/TD_COAP_LINK_02.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_03']">
+        <set-variable value="/link/TD_COAP_LINK_03" doc:name="Set testPath" doc:id="e59d6c40-378b-4542-be13-3255a8f251d6" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="deab2eab-9614-422a-b0c3-eac39876737b" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="ecfd3a71-8f58-472b-b081-1bda9e1027d8" outputMimeType="text/html" location="templates/TD_COAP_LINK_03.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_04']">
+        <set-variable value="/link/TD_COAP_LINK_04" doc:name="Set testPath" doc:id="e8df6c65-f4ce-4936-b4a5-15740c1d04b3" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="28cf40dc-5dad-40bd-8abb-bb68e4846a09" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="41f649c0-bf30-4cae-a8b4-774ff7c05cf4" outputMimeType="text/html" location="templates/TD_COAP_LINK_04.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_05']">
+        <set-variable value="/link/TD_COAP_LINK_05" doc:name="Set testPath" doc:id="9c3af18f-5b77-48e0-beae-2cf1044b2e67" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="f91d5dba-08ed-4d45-8081-0a5e14ac22ca" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="30bb1ded-b9f9-46e6-809d-d0dcdc46a840" outputMimeType="text/html" location="templates/TD_COAP_LINK_05.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_06']">
+        <set-variable value="/link/TD_COAP_LINK_06" doc:name="Set testPath" doc:id="c880c6e7-fa94-4b0d-9efc-63564b28b0ca" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="aaa94cf2-cd18-4a7c-9ab2-16b56e79bb8c" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="8b73d436-38c9-46b0-a7bb-4511d340844a" outputMimeType="text/html" location="templates/TD_COAP_LINK_06.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_07']">
+        <set-variable value="/link/TD_COAP_LINK_07" doc:name="Set testPath" doc:id="e5d05397-af86-499a-b7cc-cb47cd3082c6" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="ebf6eef1-30d9-4036-beab-4927a5516bed" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="9c515356-7c8a-425f-b7e7-7e246629e3ac" outputMimeType="text/html" location="templates/TD_COAP_LINK_07.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_08']">
+        <set-variable value="/link/TD_COAP_LINK_08" doc:name="Set testPath" doc:id="b7eb4ef0-db5a-4cda-9cb7-4e8b5e62e513" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="298d7dc2-ed50-45c5-945a-13ee1f776ae1" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="fcab14f1-ae98-4106-920a-9b86d8fec876" outputMimeType="text/html" location="templates/TD_COAP_LINK_08.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_LINK_09']">
+        <set-variable value="/link/TD_COAP_LINK_09" doc:name="Set testPath" doc:id="890bd60f-9c62-4b3b-abf3-d6ccfe6f06d0" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="19fad8ef-f218-47b2-a73b-4776ccef8904" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="78334939-713c-485a-8f6d-6c8822ee93df" outputMimeType="text/html" location="templates/TD_COAP_LINK_09.html"/>
+      </when>
+      <when expression="#[vars.testId == 'all_link']">
+        <set-variable value="/link/all" doc:name="Set testPath" doc:id="5afeb161-43ea-400e-8048-06d974562ef9" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="9eb0b4a7-f969-413e-937c-3eb1bb53a6de" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="83e40787-7e37-4be1-aa07-8386ae9745ce" outputMimeType="text/html" location="templates/all_link.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_BLOCK_01']">
+        <set-variable value="/block/TD_COAP_BLOCK_01" doc:name="Set testPath" doc:id="f6254dde-afb9-4be8-b37b-4012803df101" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="ee66dacc-8097-405c-adb3-1793bbf3dc43" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="fb1ea7af-951b-45b6-bb43-d86bc2b26213" outputMimeType="text/html" location="templates/TD_COAP_BLOCK_01.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_BLOCK_02']">
+        <set-variable value="/block/TD_COAP_BLOCK_02" doc:name="Set testPath" doc:id="30b7655e-2e39-4bd6-baa0-278b2d460cd9" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="417c29e8-9245-4576-b003-ba211bdacb37" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="97e4b85c-550d-4ad8-8fae-f9705f94dc29" outputMimeType="text/html" location="templates/TD_COAP_BLOCK_02.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_BLOCK_03']">
+        <set-variable value="/block/TD_COAP_BLOCK_03" doc:name="Set testPath" doc:id="c47f5e39-53ce-49b4-a52f-f2c1d92a8730" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="de3ce25c-e58b-4bf8-b82d-335de255ce19" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="c27a8e8b-5dab-4590-896f-15c2a063cfce" outputMimeType="text/html" location="templates/TD_COAP_BLOCK_03.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_BLOCK_04']">
+        <set-variable value="/block/TD_COAP_BLOCK_04" doc:name="Set testPath" doc:id="533ae569-d3b1-4837-8232-ad702c7d85ab" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="39d03118-f013-49c4-900c-819d37908165" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="e8c3e452-3d39-4e73-83c3-69345b8e01b4" outputMimeType="text/html" location="templates/TD_COAP_BLOCK_04.html"/>
+      </when>
+      <when expression="#[vars.testId == 'all_block']">
+        <set-variable value="/block/all" doc:name="Set testPath" doc:id="b7c7eac7-c387-47a3-9e5b-f7c69456987d" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="fbe0ee26-7733-470d-a612-89efcd500a5f" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="3718b9bd-d46d-4bf7-91a7-7b5eaec2b707" outputMimeType="text/html" location="templates/all_block.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_01']">
+        <set-variable value="/observe/TD_COAP_OBS_01" doc:name="Set testPath" doc:id="b1ec6b85-3dae-476d-ab5c-9cedb1ffdcaa" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="d0181a71-f43d-4141-8cb9-99baf289268f" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="a02745da-2874-4f6c-a66d-2271c27c548c" outputMimeType="text/html" location="templates/TD_COAP_OBS_01.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_02']">
+        <set-variable value="/observe/TD_COAP_OBS_02" doc:name="Set testPath" doc:id="ef1e9c7c-57b8-4e4e-9dd3-9bdf70f86128" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="bd30a9d0-ec07-455c-a778-fced139880ff" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="386b340d-2ab0-4776-8998-36d6e6bb423a" outputMimeType="text/html" location="templates/TD_COAP_OBS_02.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_06']">
+        <set-variable value="/observe/TD_COAP_OBS_06" doc:name="Set testPath" doc:id="4fe2eff6-c6fe-4897-9a49-d58036d53f0c" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="7eb54dcb-89e1-4552-a29a-de092743bd75" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="da1f0228-a00c-4a7f-a2ff-4fc139d0885a" outputMimeType="text/html" location="templates/TD_COAP_OBS_06.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_07']">
+        <set-variable value="/observe/TD_COAP_OBS_07" doc:name="Set testPath" doc:id="ab0130d0-4447-411a-a954-ceee584f1c3e" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="2373d420-1fb7-4e00-8e12-4bdb837fbe1b" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="102cd60f-3b7f-495f-be48-0daacd12df5b" outputMimeType="text/html" location="templates/TD_COAP_OBS_07.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_08']">
+        <set-variable value="/observe/TD_COAP_OBS_08" doc:name="Set testPath" doc:id="c7228140-89a8-41b7-a478-38967efc9021" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="d279c722-e83a-4bee-89cc-1b8ee44a4f89" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="61909a5a-8a2e-44b4-8695-b9e3d24e93ed" outputMimeType="text/html" location="templates/TD_COAP_OBS_08.html"/>
+      </when>
+      <when expression="#[vars.testId == 'TD_COAP_OBS_09']">
+        <set-variable value="/observe/TD_COAP_OBS_09" doc:name="Set testPath" doc:id="2af736bb-07fa-41a7-a4c5-1dc6500794ea" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="b6e7b478-400b-459a-aee4-8f198a156eb3" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="528509e1-f396-4e68-82ca-ef91f952648e" outputMimeType="text/html" location="templates/TD_COAP_OBS_09.html"/>
+      </when>
+      <when expression="#[vars.testId == 'all_obs']">
+        <set-variable value="/observe/all" doc:name="Set testPath" doc:id="7f456700-1825-4839-b29a-a5cb07b8c865" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="2b82be0b-0486-45cd-a3f0-9bb970e39612" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="490d7a14-33ac-4527-9255-a8711c55ea61" outputMimeType="text/html" location="templates/all_obs.html"/>
+      </when>
+      <when expression="#[vars.testId == 'all']">
+        <set-variable value="/all" doc:name="Set testPath" doc:id="588a358a-c7a0-4039-b6dd-424366caaac0" variableName="testPath" mimeType="text/plain" />
+        <flow-ref doc:name="app-front-end-run" doc:id="a6520638-c7fd-408c-b530-4e0028d3b4b4" name="app-front-end-runtest" target="responsePayload"/>
+        <parse-template doc:name="display results" doc:id="aceb46fc-ea4a-4c9a-b1c6-83a7f1da1ac1" outputMimeType="text/html" location="templates/all_tests.html"/>
+      </when>
+    </choice>
     </flow>
-    <flow name="get:/etsi-plugtest/all:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/all:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-core-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/all:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-link-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/block/all:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-block-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/all:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-observe-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow> 
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_01:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_01_10" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_02:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_02" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_03:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_03" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_04:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_04" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_05:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_05" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_06:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_06" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_07:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_07" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_08:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_08" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_09:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_09_11" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_10:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_01_10" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_11:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_09_11" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_13:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_13" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_14:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_14" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_17:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_17" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_18:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_18" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_19:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_19" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_20:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_20" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_21:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_21" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_22:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_22" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/core/TD_COAP_CORE_23:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_CORE_23" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_01:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_01" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_02:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_02" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_03:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_03" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_04:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_04" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_05:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_05" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_06:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_06" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_07:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_07" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_08:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_08" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/link/TD_COAP_LINK_09:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_09" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/block/TD_COAP_BLOCK_01:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_01" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/block/TD_COAP_BLOCK_02:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_02" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/block/TD_COAP_BLOCK_03:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_03" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/block/TD_COAP_BLOCK_04:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_BLOCK_04" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_01:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_01_03" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_02:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_02" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_03:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_01_03" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_06:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_06" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_07:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_07" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_08:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_08" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_09:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_09" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/etsi-plugtest/observe/TD_COAP_OBS_10:Router">
-        <flow-ref name="coap-client-etsi-plugtest-set-params" doc:name="coap-client-etsi-plugtest-set-params" />
-        <flow-ref name="coap-client-etsi-plugtest-TD_COAP_OBS_10" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/all:Router">
-        <flow-ref name="other-tests-all" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/get-con:Router">
-        <flow-ref name="other-tests-get-con" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/get-non:Router">
-        <flow-ref name="other-tests-get-non" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/client-exception:Router">
-        <flow-ref name="other-tests-client-exception" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/server-exception:Router">
-        <flow-ref name="other-tests-server-exception" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
-    <flow name="get:/other/multiple1:Router">
-        <flow-ref name="other-tests-multiple-tests1" doc:name="Flow Reference" />
-        <exception-strategy ref="client-exception-strategy" doc:name="Reference Exception Strategy" />
-    </flow>
--->
+
+
 </mule>

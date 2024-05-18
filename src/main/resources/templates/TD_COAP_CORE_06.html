@@ -1,0 +1,25 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_06</h3>
+  <p>
+    Perform DELETE transaction (NON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a DELETE request with:
+    Type = 1(NON);
+    Code = 4(DELETE).
+  Server sends response containing:
+    Type = 1(NON);
+    Code = 66(2.02 Deleted).
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_06">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

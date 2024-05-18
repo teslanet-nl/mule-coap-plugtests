@@ -1,0 +1,35 @@
+<html>
+<body>
+
+  <h3>TD_COAP_BLOCK_01</h3>
+  <p>
+    Handle GET blockwise transfer for large resource (early negotiation).
+    Client supports Block transfers.
+    Server supports Block transfers.
+    Server offers a large resource /large.
+    Client knows /large requires block transfer.
+  </p>
+  <p><pre><code>
+    Client is requested to retrieve resource /large.
+    Client sends a GET requests for each block. The requests optionally contains:
+      Block2 option indicating:
+        NUM = i where “i” is the block number of the current block, starting with 0;
+        M = 0;
+        SZX = the desired block size.
+    Server sends 2.05 (Content) responses with:
+      Block2 option indicating:
+        NUM = n where “n” is the block number;
+        M = 0;
+        SZX = the requested block size;
+        Payloads are blocks with size is lesser or equal to 2^(SZX+4) bytes.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_BLOCK_01">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

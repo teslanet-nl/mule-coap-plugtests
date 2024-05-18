@@ -1,0 +1,41 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_20</h3>
+  <p>
+    Perform GET transaction containing the Accept option (CON mode). 
+    Server should provide a resource /multi-format which exists in two formats:
+    <ul>
+        <li>text/plain;charset=utf-8</li>
+        <li>application/xml</li>
+    </ul>
+  </p>
+  <p><pre><code>
+  Client is requested to send two confirmable GET requests to server’s resource
+  The first request sent request by the client contains:
+    Type = 0 (CON);
+    Code = 1 (GET);
+    Option: type = Accept, value = 0 (text/plain;charset=utf-8).
+  Server sends response on first request containing:
+    Code = 69 (2.05 content);
+    Option type = Content-Format, value = 0 (text/plain;charset=utf-8);
+    Payload = Content of the requested resource in text/plain;charset=utf-8 format.
+  The second request sent by the client contains:
+    Type = 0 (CON);
+    Code = 1 (GET);
+    Option: type = Accept, value = 41 (application/xml).
+  Server sends response on second request containing:       
+    Code = 69 (2.05 content);
+    Option: type = Content-Format, value = 41 (application/xml);
+    Payload = Content of the requested resource in application/xml format.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_20">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

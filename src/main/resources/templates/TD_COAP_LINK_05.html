@@ -1,0 +1,34 @@
+<html>
+<body>
+
+  <h3>TD_COAP_LINK_05</h3>
+  <p>
+    Filter discovery results using if attribute and prefix value strings.
+        Client supports Core Link Format.
+        Server supports Core Link Format.
+        Server offers 4 groups of resources:
+    <ol>
+        <li>Resources with if='If1'</li>
+        <li>Resources with if='If2'</li>
+        <li>Resources with if='foo'</li>
+        <li>Resources with no if attribute</li>
+    </ol>
+  </p>
+  <p><pre><code>
+  Client is requested to retrieve Server’s list of resources matching the interface description pattern 'If*'
+  Client sends a GET request to Server for /.well-known/core resource containing:
+    URI-Query indicating if='If*'.
+  Server sends response containing:
+    Content-format option indicating 40 (application/link-format);
+    Payload indicating only the links of groups 1 and 2.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_LINK_05">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

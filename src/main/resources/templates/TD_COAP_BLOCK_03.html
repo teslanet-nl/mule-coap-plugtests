@@ -1,0 +1,40 @@
+<html>
+<body>
+
+  <h3>TD_COAP_BLOCK_03</h3>
+  <p>
+    Handle PUT blockwise transfer for large resource.
+    Client supports Block transfers.
+    Server supports Block transfers;
+    Server offers a large resource /large-update.
+  </p>
+  <p><pre><code>
+    Client is requested to update resource /large-update on Server.
+    Client sends a PUT request containing:
+      Block1 option indicating:
+        NUM = i where 'i' is the block number of the current block. 
+      If the server decreased the SZX parameter in response on first request,
+          then the client should adapt the block size
+          accordingly and may resume the transfer from block
+          size in first response minus the decreased size instead of block 1)
+        M = 1 and M = 0 for the last block;
+        SZX = the desired block size;
+      Payloads are blocks with size is lesser or equal to 2^(SZX+4) bytes.
+    Server sends 2.04 (Changed) responses with:
+      Block1 option indicating:
+        NUM = n where 'n' is the block number;
+        M = 1 for the first, M = 0 (stateless) or 1 (atomic),
+        M = 0 for the last block
+        SZX = the actual block size;
+    Server indicates presence of the complete updated resource /large-update .
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_BLOCK_03">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

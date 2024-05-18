@@ -1,0 +1,38 @@
+<html>
+<body>
+
+  <h3>TD_COAP_BLOCK_04</h3>
+  <p>
+    Handle POST blockwise transfer for large resource.
+    Client supports Block transfers.
+    Server supports Block transfers;
+    Server accepts creation of new resources on /large-create.
+  </p>
+  <p><pre><code>
+    Client is requested to create a new resource /large-create on Server.
+    Client sends a POST request containing:
+      Block1 option indicating:
+        NUM = i where 'i' is the block number of the current block. 
+        If the server decreased the SZX parameter in response on first request,
+          then the client should adapt the block size accordingly and may resume the transfer from block
+          size in first response minus the decreased size instead of block 1)
+         M = 1 and M = 0 for the last block;
+         SZX = the desired block size;
+       Payloads are blocks with size is lesser or equal to 2^(SZX+4) bytes.
+    Server sends 2.01 (Created) responses with:
+      Block1 option indicating:
+        NUM = n where 'n' is the block number;
+        M = 1, M = 0 for the last block;
+        SZX = the actual block size;
+    Server indicates presence of the complete new resource /large-create.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_BLOCK_04">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

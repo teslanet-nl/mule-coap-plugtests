@@ -1,0 +1,38 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_09</h3>
+  <p>
+    Perform GET transaction with separate response (CON mode, no piggyback).
+  </p>
+  <p><pre><code>
+  The request sent by the client contains:
+    Type = 0 (CON);
+    Code = 1 (GET);
+    Client generated Message ID.
+  Server sends response containing:
+    Type = 2 (ACK);
+    Code = 0;
+    Same message ID as in the request sent by the client;
+    empty Payload.
+  Server sends response containing:
+    Type = 0 (CON);
+    Code = 69 (2.05 content);
+    Server generated Message ID;
+    Not empty Payload Content format option.
+  Client sends response containing:
+    Type = 2 (ACK);
+    Code = 0;
+    Same message ID as in the response sent by the server in step 4;
+    empty Payload.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_09">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

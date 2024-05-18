@@ -1,0 +1,36 @@
+<html>
+<body>
+
+  <h3>TD_COAP_LINK_09</h3>
+  <p>
+    Arrange link descriptions hierarchically.
+        Client supports Core Link Format
+        Server supports Core Link Format
+        Server offers an entry located at /path with ct=40
+        Server offers sub-resources /path/sub1, /path/sub2, ... 
+  </p>
+  <p><pre><code>
+    Client is requested to retrieve one of the sub-resources.
+    Client sends 1st GET request to Server for /.well-known/core resource.
+    Server sends response on 1st request containing:
+      Content-format option indicating 40 (application/link-format);
+      Payload indicating the link description for /path.
+    Client sends 2nd GET request for /path to Server.
+    Server sends response on 2nd request containing:
+      Content-format option indicating 40 (application/link-format);
+      Payload indicating the link description for /path/sub1, /path/sub2, ...
+    Client sends 3rd GET request for /path/sub1.
+    Server sends 2.05 (Content) response on 3rd request:
+      Payload contains /path/sub1
+    Client displays the retrieved sub-resource.
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_LINK_09">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>

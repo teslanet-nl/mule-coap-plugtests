@@ -1,0 +1,21 @@
+<html>
+<body>
+  <h3>CoAP server</h3>
+  <p>
+    Addres of the CoAP server that will be used. When empty the internal test server is used (127.0.0.1:5683).
+    To use a server the eclipse server set host to <em>californium.eclipseprojects.io</em>
+    <form action="/settings/server">
+      <label for="host">host:</label>
+      <input type="text" id="host" name="host" value="#[vars.host]">
+      <label for="port">port:</label>
+      <input type="text" id="port" name="port" value="#[vars.port]">
+      <input type="submit" value="Submit">
+    </form>   
+  </p>
+  
+  <h2>Response</h2>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+</body>
+</html>

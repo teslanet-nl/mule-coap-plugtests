@@ -1,0 +1,27 @@
+<html>
+<body>
+
+  <h3>TD_COAP_CORE_08</h3>
+  <p>
+    Perform POST transaction (NON mode).
+  </p>
+  <p><pre><code>
+  Client is requested to send a POST request with:
+    Type = 1(NON);
+    Code = 2(POST);
+    An arbitrary payload;
+    Content format option.
+  Server sends response containing:
+    Type = 1(NON);
+    Code = 65(2.01 Created) or 68 (2.04 changed).
+  </code></pre></p>
+  <form action="/plugtest/TD_COAP_CORE_08">
+      <input type="hidden" id="run" name="run" value="true"/>
+      <input type="submit" value="Run"/>
+  </form> 
+  <h4>Results</h4>
+  <p>
+  <pre><code>#[vars.responsePayload]</code></pre>
+  </p>
+
+</body>
