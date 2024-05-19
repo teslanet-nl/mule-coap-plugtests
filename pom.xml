@@ -27,12 +27,12 @@
 
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>com.mycompany</groupId>
-	<artifactId>mule-coap-connector-plugtest</artifactId>
+	<groupId>nl.teslanet.mule.connectors.coap</groupId>
+	<artifactId>mule-coap-plugtests</artifactId>
 	<version>2.0.0-SNAPSHOT</version>
 	<packaging>mule-application</packaging>
 
-	<name>mule-coap-connector-plugtests</name>
+	<name>mule-coap-plugtests</name>
 	<description>ETSI CoAP Plugtests using Mule CoAP Connector.</description>
 	<url>http://www.teslanet.nl</url>
 	<organization>
@@ -66,9 +66,9 @@
 	</properties>
 
 	<scm>
-		<connection>${mule-coap-connector-plugetests.connection}</connection>
-		<developerConnection>${mule-coap-connector-plugetests.developerConnection}</developerConnection>
-		<url>${mule-coap-connector-plugetests.url}</url>
+		<connection>${mule-coap-plugtests.connection}</connection>
+		<developerConnection>${mule-coap-plugtests.developerConnection}</developerConnection>
+		<url>${mule-coap-plugtests.url}</url>
 		<tag>HEAD</tag>
 	</scm>
 
@@ -156,6 +156,17 @@ Contributors:
 					</execution>
 				</executions>
 			</plugin>
+      <plugin>
+        <groupId>org.sonatype.plugins</groupId>
+        <artifactId>nexus-staging-maven-plugin</artifactId>
+        <version>1.6.13</version>
+        <extensions>true</extensions>
+        <configuration>
+          <serverId>ossrh</serverId>
+          <nexusUrl>https://oss.sonatype.org/</nexusUrl>
+          <autoReleaseAfterClose>false</autoReleaseAfterClose>
+        </configuration>
+      </plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-release-plugin</artifactId>
