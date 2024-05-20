@@ -50,16 +50,28 @@ http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/
     <parse-template doc:name="display results" doc:id="ea91ab57-2bf4-4d06-9d97-156d3d4ed1cf" location="templates/index.html" outputMimeType="text/html" />
   </flow>
   
-  <flow name="app-front-endFlow-icon" doc:id="42f47ec8-239c-4d7e-8f1a-75e2d9c49daa" >
-    <http:listener doc:name="Listener" doc:id="4f6eac91-f01b-4449-8c49-492518049d8f" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/icon.svg"/>
-    <logger level="DEBUG" doc:name="Logger" doc:id="c9310784-f0e3-45c6-8a8e-159826b8d8c5" />
-    <parse-template doc:name="icon" doc:id="ecdc2013-0f06-4eea-b199-2ae4c83efdef" location="templates/icon.svg" outputMimeType="image/svg+xml" />
+  <flow name="app-front-endFlow-icon" doc:id="a74e9995-ce2b-49ef-ae50-d7033891f778" >
+    <http:listener doc:name="Listener" doc:id="a20c30a1-f78d-47d7-aad2-fd0c07ab1a35" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/icon.svg"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="4fd57c24-dc21-4be4-adbb-de33e118b39a" />
+		<http:load-static-resource doc:name="Load static resource" doc:id="ebc10b42-d0cb-4021-915c-f2f3a37ab4d9" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="icon.svg" outputMimeType="image/svg+xml"/>
   </flow>
   
-  <flow name="app-front-endFlow-no-test" doc:id="47a7807a-394e-4d86-843d-bdd9aa50d8dc" >
-    <http:listener doc:name="Listener" doc:id="7f138546-a189-4792-98c2-b68d4bca662b" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/no_test.html"/>
-    <logger level="DEBUG" doc:name="Logger" doc:id="eef69d9c-b706-4622-b9bc-5292f19167b8" />
-    <parse-template doc:name="no test" doc:id="0245bdd2-7523-4a80-a7e9-87286923ce53" location="templates/no_test.html" outputMimeType="text/html" />
+  <flow name="app-front-endFlow-mulesoft-logo" doc:id="c2ae0e22-6885-4a3a-a3fc-391d96a1efce" >
+    <http:listener doc:name="Listener" doc:id="8e420d5a-86a5-4f06-8b33-70d91f706300" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/mulesoft-logo.png"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="d42f69c3-e443-4128-b605-c616b0734b00" />
+		<http:load-static-resource doc:name="Load static resource" doc:id="837e0348-19de-4d83-a6a7-53a16f023165" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="mulesoft-logo.png" outputMimeType="image/png" />
+  </flow>
+  
+  <flow name="app-front-endFlow-no-test" doc:id="a244e5fd-5daf-4c12-b2f7-0e97310398a9" >
+    <http:listener doc:name="Listener" doc:id="22c028ca-e59a-49f4-9b1c-c5244ce47ffb" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/no_test"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="634d7c2d-d431-4745-b9e7-5ffd3996d4e9" />
+    <parse-template doc:name="no test" doc:id="9a91a21e-1539-47c6-b19a-f62595cfb8c7" location="templates/no_test.html" outputMimeType="text/html" />
+  </flow>
+  
+  <flow name="app-front-endFlow-about" doc:id="f6a03991-b311-4250-a801-15ab88884517" >
+    <http:listener doc:name="Listener" doc:id="133bea1a-923b-480a-807d-ec3436ee1384" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/about"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="880a6e07-28dd-4a54-90a3-37233f054f3a" />
+    <parse-template doc:name="no test" doc:id="4bd87362-ae88-4e99-ac52-d7c095d50fe0" location="templates/about.html" outputMimeType="text/html" />
   </flow>
   
   <flow name="app-front-end-settings" doc:id="9ae048f8-b975-4c5d-aba3-f6005e2fa67f" >
