@@ -22,14 +22,13 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */ 
- -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+ --><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>nl.teslanet.mule.connectors.coap</groupId>
 	<artifactId>mule-coap-plugtests</artifactId>
-	<version>2.0.2-SNAPSHOT</version>
+	<version>3.0.0-SNAPSHOT</version>
 	<packaging>mule-application</packaging>
 
 	<name>mule-coap-plugtests</name>
@@ -55,7 +54,6 @@
 			<organizationUrl>http://www.teslanet.nl</organizationUrl>
 		</developer>
 	</developers>
-
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -93,16 +91,19 @@
 					<projectName>ETSI CoAP Plugtests</projectName>
 					<licenseName>epl_v2</licenseName>
 					<inceptionYear>2019</inceptionYear>
-					<copyrightOwners><![CDATA[(teslanet.nl) Rogier Cobben
+					<copyrightOwners>
+
+						<![CDATA[(teslanet.nl) Rogier Cobben
 
 Contributors:
-    (teslanet.nl) Rogier Cobben - initial creation]]>
+		(teslanet.nl) Rogier Cobben - initial creation]]>
+
 					</copyrightOwners>
 					<verbose>false</verbose>
 					<addJavaLicenseAfterPackage>false</addJavaLicenseAfterPackage>
-                    <extraExtensions>
-                        <xsd>xml</xsd>
-                    </extraExtensions>
+					<extraExtensions>
+						<xsd>xml</xsd>
+					</extraExtensions>
 				</configuration>
 				<executions>
 					<execution>
@@ -156,17 +157,17 @@ Contributors:
 					</execution>
 				</executions>
 			</plugin>
-      <plugin>
-        <groupId>org.sonatype.plugins</groupId>
-        <artifactId>nexus-staging-maven-plugin</artifactId>
-        <version>1.6.13</version>
-        <extensions>true</extensions>
-        <configuration>
-          <serverId>ossrh</serverId>
-          <nexusUrl>https://oss.sonatype.org/</nexusUrl>
-          <autoReleaseAfterClose>false</autoReleaseAfterClose>
-        </configuration>
-      </plugin>
+			<plugin>
+				<groupId>org.sonatype.plugins</groupId>
+				<artifactId>nexus-staging-maven-plugin</artifactId>
+				<version>1.6.13</version>
+				<extensions>true</extensions>
+				<configuration>
+					<serverId>ossrh</serverId>
+					<nexusUrl>https://oss.sonatype.org/</nexusUrl>
+					<autoReleaseAfterClose>false</autoReleaseAfterClose>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-release-plugin</artifactId>
@@ -185,21 +186,9 @@ Contributors:
 
 	<dependencies>
 		<dependency>
-			<groupId>nl.teslanet.mule.connectors.coap</groupId>
-			<artifactId>mule-coap-connector</artifactId>
-			<version>${mule.coap.connector.version}</version>
-			<classifier>mule-plugin</classifier>
-		</dependency>
-		<dependency>
 			<groupId>org.mule.modules</groupId>
 			<artifactId>mule-apikit-module</artifactId>
 			<version>1.10.4</version>
-			<classifier>mule-plugin</classifier>
-		</dependency>
-		<dependency>
-			<groupId>org.mule.connectors</groupId>
-			<artifactId>mule-http-connector</artifactId>
-			<version>1.9.2</version>
 			<classifier>mule-plugin</classifier>
 		</dependency>
 		<dependency>
@@ -224,6 +213,18 @@ Contributors:
 			<groupId>org.mule.connectors</groupId>
 			<artifactId>mule-sockets-connector</artifactId>
 			<version>1.2.4</version>
+			<classifier>mule-plugin</classifier>
+		</dependency>
+		<dependency>
+			<groupId>nl.teslanet.mule.connectors.coap</groupId>
+			<artifactId>mule-coap-connector</artifactId>
+			<version>3.0.0-M3</version>
+			<classifier>mule-plugin</classifier>
+		</dependency>
+		<dependency>
+			<groupId>org.mule.connectors</groupId>
+			<artifactId>mule-http-connector</artifactId>
+			<version>1.9.3</version>
 			<classifier>mule-plugin</classifier>
 		</dependency>
 	</dependencies>

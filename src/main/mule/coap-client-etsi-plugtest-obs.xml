@@ -37,7 +37,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
     
     <vm:config name="VM_Config" doc:name="VM Config" doc:id="cb9cb1c8-a150-4d30-8ea0-4be8c7b03296" >
 		<vm:queues >
-			<vm:queue queueName="q-notifications-ready" />
+			<vm:queue queueName="q-notifications-ready" maxOutstandingMessages="1000"/>
 		</vm:queues>
 	</vm:config>
 	
@@ -54,6 +54,11 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 	<flow name="coap-client-etsi-plugtest-obs-reply">
         <coap:response-listener doc:name="obs-handler" responseHandler="obs-handler"/>
         <logger level="INFO" doc:name="Logger" doc:id="0f1bbe84-dc7f-4628-b2aa-c9207346bfc5" />
+		<choice doc:name="Choice" doc:id="5c74f7d3-c7e2-45b6-861f-18b6ba4dcf1c" >
+			<when expression="#[isEmpty( payload.^raw )]">
+				<set-payload value="#['']" doc:name="empty string" doc:id="5865ee19-6b97-4ecc-a1a3-7fdd9b6d518f" mimeType="text/plain"/>
+			</when>
+		</choice>
 		<os:retrieve doc:name="notification_nr" doc:id="1d16a83d-f84d-4c67-8307-3d11db95aaba" key="NOTIFICATION_NR" objectStore="parameters" target="notification_nr">
 			<os:default-value ><![CDATA[#[0]]]></os:default-value>
 		</os:retrieve>
@@ -70,7 +75,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 	responseCode: attributes.responseCode,
 	observe: attributes.options.observe,
 	contentFormat: attributes.options.contentFormat,
-	payload: ( payload default '' )
+	payload: ( payload as String default '' )
 }]]]></os:value>
 		</os:store>
 		<os:retrieve doc:name="Retrieve" doc:id="74dca13f-bb83-4ee8-b859-46093cbb1638" key="COUNT" objectStore="parameters" target="notification_count">
@@ -124,10 +129,10 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 			<os:value ><![CDATA[#[3]]]></os:value>
 		</os:store>
 		<os:clear doc:name="Clear" doc:id="9283c975-34a3-4df5-bbcf-e87e7483379f" objectStore="notifications"/>
-		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe /obs"/>
 		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="f8ad463b-7a55-455a-9124-70d24175d5b1" config-ref="VM_Config" timeout="60"/>
 		<os:retrieve-all  target="notifications"  doc:name="notifications" doc:id="f82be34d-dd31-4d2f-be2b-b21dc2df4352" objectStore="notifications" />
-		<coap:observer-remove doc:name="Observer remove" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" />
+		<coap:observer-remove doc:name="Observer /obs remove " config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" />
         <os:store doc:name="notification_count" doc:id="1b3f8427-6209-467d-ba42-15df58202d7d" key="COUNT" objectStore="parameters">
             <os:value ><![CDATA[#[4]]]></os:value>
         </os:store>
@@ -160,19 +165,19 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 			<os:value ><![CDATA[#[3]]]></os:value>
 		</os:store>
 		<os:clear doc:name="Clear" doc:id="418655d2-5ba6-4f86-bdd6-c4041efa1d77" objectStore="notifications"/>
-		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port_obs_non]" path="/obs-non" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="de650328-37e5-421a-9c0c-e0a58822ac0a" config-ref="VM_Config" timeout="60"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port_obs_non]" path="/obs-non" responseHandler="obs-handler" doc:name="CoAP Start Observe /obs-non" type="NON_CONFIRMABLE"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="de650328-37e5-421a-9c0c-e0a58822ac0a" config-ref="VM_Config" timeout="120"/>
 		<os:retrieve-all  target="notifications"  doc:name="notifications" doc:id="a1501807-4bce-461e-aef2-47f14f4a88cd" objectStore="notifications" />
         <os:store doc:name="notification_count" doc:id="065fe598-32bf-4de6-9a03-78af38779d87" key="COUNT" objectStore="parameters">
             <os:value ><![CDATA[#[4]]]></os:value>
         </os:store>
-        <coap:observer-remove doc:name="Observer remove" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port_obs_non]" path="/obs-non"/>
-        <vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="a07a7b06-99bd-47d0-802e-237d3e51e251" config-ref="VM_Config" timeout="60"/>
+        <coap:observer-remove doc:name="Observer /obs-non remove" config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port_obs_non]" path="/obs-non" type="NON_CONFIRMABLE"/>
+        <vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="a07a7b06-99bd-47d0-802e-237d3e51e251" config-ref="VM_Config" timeout="120"/>
 		<foreach doc:name="For Each" doc:id="ab0d2214-0302-4af4-bfdd-c5040f4d8710" collection="#[dw::Core::entriesOf(vars.notifications)]">
 			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
 			<choice doc:name="Choice" doc:id="55904ba3-9774-40b0-a2f0-0a00480089a9" >
 				<when expression="#[payload.value.notification == 1]">
-					<validation:is-true doc:name="responseType == ACKNOWLEDGEMENT" doc:id="2c5365e4-61c0-4734-b25b-a50aea5d9aca" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
+					<validation:is-true doc:name="responseType == NON_CONFIRMABLE" doc:id="2c5365e4-61c0-4734-b25b-a50aea5d9aca" message="CoAP responseType should be ACKNOWLEDGEMENT" expression="#[ payload.value.responseType == 'NON_CONFIRMABLE' ]" />
 				</when>
 				<otherwise >
 					<validation:is-true doc:name="responseType == 'NON_CONFIRMABLE'" doc:id="24e38198-8d58-4782-9975-1a0c21045e9f" message="CoAP responseType should be NON_CONFIRMABLE" config-ref="Validation_Configuration" expression="#[ payload.value.responseType == 'NON_CONFIRMABLE' ]"/>
@@ -200,22 +205,18 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 			<os:value ><![CDATA[#[3]]]></os:value>
 		</os:store>
 		<os:clear doc:name="Clear" doc:id="a1cf4780-56db-405f-aa4d-847de5b8280a" objectStore="notifications"/>
-		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe"/>
-		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="55cd4124-80dc-441a-8455-db2009aa2370" config-ref="VM_Config" timeout="60"/>
+		<coap:observer-add config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" responseHandler="obs-handler" doc:name="CoAP Start Observe" type="CONFIRMABLE"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="55cd4124-80dc-441a-8455-db2009aa2370" config-ref="VM_Config" timeout="120"/>
 
 		<os:store doc:name="notification_count" doc:id="f433357a-e1ad-4265-921f-8170efc3e571" key="COUNT" objectStore="parameters">
 			<os:value ><![CDATA[#[4]]]></os:value>
 		</os:store>
-		<coap:request doc:name="Delete /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="DELETE" host="#[vars.host]" port="#[vars.port]" path="/obs">
+		<coap:request doc:name="Delete /obs" config-ref="ETSI-Plugtest_Client-2" requestCode="DELETE" host="#[vars.host]" port="#[vars.port]" path="/obs" type="CONFIRMABLE">
 			<coap:request-payload ><![CDATA[#[null]]]></coap:request-payload>
 		</coap:request>
-		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b8ed63d8-59d1-43d5-981c-099d489500b8" config-ref="VM_Config" timeout="60"/>
-		<os:retrieve-all  target="notifications"  doc:name="notifications" doc:id="680b40a1-2ce0-4f9e-b276-bb9b95f6c440" objectStore="notifications" />
-        <os:store doc:name="notification_count" doc:id="0c9261bc-18f5-43aa-9c96-d00ed4767eb9" key="COUNT" objectStore="parameters">
-            <os:value ><![CDATA[#[5]]]></os:value>
-        </os:store>
-        <coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
-        <vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="e95d1ed6-d2a4-45b3-b5b0-22fda42be8e0" config-ref="VM_Config" timeout="60"/>
+		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b8ed63d8-59d1-43d5-981c-099d489500b8" config-ref="VM_Config" timeout="120"/>
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe" type="CONFIRMABLE"/>
+		<os:retrieve-all target="notifications" doc:name="notifications" doc:id="680b40a1-2ce0-4f9e-b276-bb9b95f6c440" objectStore="notifications" />
 		<foreach doc:name="For Each" doc:id="73a98822-43e9-4eb6-a26e-8e16ba329564" collection="#[dw::Core::entriesOf(vars.notifications)]">
 			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
 			<choice doc:name="Choice" doc:id="7859eb17-c0b4-43aa-9cbb-9e66e44a049f" >
@@ -229,7 +230,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 				<when expression="#[payload.value.notification == 4]">
 					<validation:is-true doc:name="responseType == 'CONFIRMABLE' or (cf2) responseType == 'ACKNOWLEDGEMENT'" doc:id="0909b4aa-18ba-4b2a-91db-ddad297a8b9f" message="CoAP responseType should be CONFIRMABLE" expression="#[ payload.value.responseType == 'CONFIRMABLE' or  payload.value.responseType == 'ACKNOWLEDGEMENT' ]" />
 					<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be NOT_FOUND" expression="#[payload.value.responseCode == 'NOT_FOUND']" doc:name="Validation coap.response.code" />
-					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload.value.payload]" min="0" max="0" doc:name="Validation payload  empty" />
+					<validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should be empty" value="#[payload.value.payload]" max="0" doc:name="Validation payload  empty" />
 					<validation:is-true config-ref="Validation_Configuration" message="CoAP response observe should be == null" expression="#[ payload.value.observe == null ]" doc:name="observe" />
 				</when>
 				<otherwise >
@@ -346,12 +347,8 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 		<validation:is-true config-ref="Validation_Configuration" message="CoAP PUT response code should be CHANGED" expression="#[attributes.responseCode == 'CHANGED']" doc:name="Validation coap.response.code" />
 		
 		<vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="b974ab11-515a-4cfb-8bae-abc005c75abc" config-ref="VM_Config" timeout="60"/>
-		<os:retrieve-all  target="notifications"  doc:name="notifications" doc:id="9f0040e6-2180-4783-bd68-63909cd85b51" objectStore="notifications" />
-        <os:store doc:name="notification_count" doc:id="a8533c26-81a2-434b-b214-c1be68474aeb" key="COUNT" objectStore="parameters">
-            <os:value ><![CDATA[#[7]]]></os:value>
-        </os:store>
-        <coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
-        <vm:consume queueName="q-notifications-ready" doc:name="q-notifications-ready" doc:id="cd7bbcd7-8c3e-4cec-b736-a3d99a952937" config-ref="VM_Config" timeout="60"/>
+        <os:retrieve-all target="notifications" doc:name="notifications" doc:id="9f0040e6-2180-4783-bd68-63909cd85b51" objectStore="notifications" />
+		<coap:observer-remove config-ref="ETSI-Plugtest_Client-2" host="#[vars.host]" port="#[vars.port]" path="/obs" doc:name="CoAP Stop Observe"/>
 		<foreach doc:name="For Each" doc:id="8b2f83ed-0fe3-4203-ab67-e5fd4c7a1482" collection="#[dw::Core::entriesOf(vars.notifications)]">
 			<logger level="INFO" doc:name="Logger" message="#[payload]"/>
 			<choice doc:name="Choice" doc:id="38e29f18-cf12-4090-a4e7-ba87314fc327" >

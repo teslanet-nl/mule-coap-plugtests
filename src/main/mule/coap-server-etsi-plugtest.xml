@@ -45,8 +45,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<coap:endpoint>
 			<coap:udp-endpoint logCoapMessages="true">
 				<coap:socket-params bindToPort="5683" />
-				<coap:notification-params
-					notificationCheckIntervalCount="0" />
+				<coap:notification-params/>
 			</coap:udp-endpoint>
 		</coap:endpoint>
 		<coap:additional-endpoints>
@@ -54,7 +53,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 				<coap:udp-endpoint logCoapMessages="true">
 					<coap:socket-params bindToPort="5685" />
 					<coap:notification-params
-						notificationCheckIntervalCount="100000" />
+						checkIntervalCount="100000" />
 				</coap:udp-endpoint>
 			</coap:additional-endpoint>
 		</coap:additional-endpoints>
@@ -98,25 +97,25 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 	<os:object-store name="obs_store" doc:name="Object store" doc:id="61f0ac13-e142-4704-a693-ab0cf250a7e6" persistent="false" />
 	<os:object-store name="obs-non_store" doc:name="Object store" doc:id="9599615d-b25f-4eeb-a8c0-1f1f6dafc1a4" persistent="false" />
 	<flow name="coap-server-etsi-plugtest-test-get">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /test" pathPattern="/test" get="true"/>
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /test" pathPattern="/test" get="true"/>
         <logger level="INFO" doc:name="Logger"/>       
         <set-payload value="TD_COAP_CORE_01/05/10 received GET." mimeType="text/plain" doc:name="TD_COAP_CORE_01 response payload"/>
 	</flow>	
 				
 	<flow name="coap-server-etsi-plugtest-test-delete">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /test" pathPattern="/test" delete="true"/>
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen DELETE /test" pathPattern="/test" delete="true"/>
         <logger level="INFO" doc:name="Logger"/>       
         <set-payload value="TD_COAP_CORE_02/06 received DELETE" encoding="UTF-8" mimeType="text/plain" doc:name="TD_COAP_CORE_02 response payload"/>
 	</flow>				
 				
 	<flow name="coap-server-etsi-plugtest-test-put">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /test" pathPattern="/test" put="true"/>
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen PUT /test" pathPattern="/test" put="true"/>
         <logger level="INFO" doc:name="Logger"/>       
       	<set-payload value="TD_COAP_CORE_03/07 received PUT" encoding="UTF-8" mimeType="text/plain" doc:name="TD_COAP_CORE_03 response payload"/>
 	</flow>				
 				
 	<flow name="coap-server-etsi-plugtest-test-post">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /test" pathPattern="/test" post="true">
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen POST /test" pathPattern="/test" post="true">
         	<coap:response responseCode="#[vars.coapResponse default 'CREATED']"/>
         	<coap:response-options locationPath="/location1/location2/location3"/>
        	</coap:listener>
@@ -136,7 +135,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
 	<flow name="coap-server-etsi-plugtest-separate-get">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /separate" pathPattern="/separate" get="true">
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /separate" pathPattern="/separate" get="true">
 			<coap:response-options contentFormat="0" />
 		</coap:listener>
         <logger level="INFO" doc:name="Logger"/>
@@ -146,7 +145,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
 	<flow name="coap-server-etsi-plugtest-separate-delete">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /separate" pathPattern="/separate" delete="true"/>
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen DELETE /separate" pathPattern="/separate" delete="true"/>
         <logger level="INFO" doc:name="Logger"/>
         
                 <set-payload value="TD_COAP_CORE_02/06 received DELETE" encoding="UTF-8" mimeType="text/plain" doc:name="TD_COAP_CORE_02 response payload"/>
@@ -154,7 +153,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
 	<flow name="coap-server-etsi-plugtest-separate-put">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /separate" pathPattern="/separate" put="true">
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen PUT /separate" pathPattern="/separate" put="true">
         	<coap:response responseCode="#[vars.coapResponse default 'CHANGED']"/>
         	<coap:response-options locationPath="/location1/location2/location3"/>
         </coap:listener>
@@ -173,7 +172,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
 	<flow name="coap-server-etsi-plugtest-separate-post">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /separate" pathPattern="/separate" post="true">
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen POST /separate" pathPattern="/separate" post="true">
         	<coap:response responseCode="#[vars.coapResponse default 'CREATED']"/>
         	<coap:response-options locationPath="/location1/location2/location3"/>
         </coap:listener>
@@ -191,9 +190,9 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
 
     <flow name="coap-server-etsi-plugtest-seg1-3">
-        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /seg1/seg2/seg3" pathPattern="/seg1/seg2/seg3" get="true">
+        <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /seg1/seg2/seg3" pathPattern="/seg1/seg2/seg3" get="true">
 			<coap:response responseCode="CONTENT" />
-			<coap:response-options contentFormat="0" />
+			<coap:response-options contentFormat="0"/>
 		</coap:listener>
         <logger level="INFO" doc:name="Logger"/>
 
@@ -201,7 +200,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
     <flow name="coap-server-etsi-plugtest-location-query">
-       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /location-query" pathPattern="/location-query" post="true">
+       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen POST /location-query" pathPattern="/location-query" post="true">
        		<coap:response responseCode="CREATED"></coap:response>
 			<coap:response-options >
 				<coap:location-query >
@@ -215,7 +214,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
     <flow name="coap-server-etsi-plugtest-query">
-       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /query" pathPattern="/query" get="true">
+       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /query" pathPattern="/query" get="true">
 			<coap:response-options contentFormat="#[0]" />
 		</coap:listener>
        <set-payload value="#['TD_COAP_CORE_14 received GET with query: ' ++ ( attributes.requestUri default 'empty' )]" encoding="UTF-8" mimeType="text/plain" doc:name="TD_COAP_CORE_14 response payload"/>
@@ -248,7 +247,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow> 
     -->
     <flow name="coap-server-etsi-plugtest-multi-format">
-       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /multi-format" pathPattern="/multi-format" get="true">
+       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /multi-format" pathPattern="/multi-format" get="true">
        		<coap:response responseCode="#[vars.responseCode]"/>
        </coap:listener>
        <logger level="INFO" doc:name="Logger"/>
@@ -269,23 +268,28 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
     <flow name="coap-server-etsi-plugtest-validate-get">
-       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /validate" pathPattern="/validate" get="true">
+       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /validate" pathPattern="/validate" get="true">
        		<coap:response responseCode="#[vars.responseCode]" responsePayload="#[vars.content]"/>
-			<coap:response-options etag="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf( vars.etag, 16 ))]" />
+			<coap:response-options etag="#[vars.etag]" />
        </coap:listener>
        <logger level="INFO" doc:name="Logger"/>
 
         <set-variable value="#[attributes.options.etags]" doc:name="client_etags" doc:id="c618243e-a3a4-452e-98fd-a0431aa79992" variableName="client_etags"/>
 		<os:retrieve doc:name="etag" doc:id="0bec0a78-7a08-4969-83ff-5a1eb0e470f4" key="etag" objectStore="validateStore" target="etag">
-			<os:default-value ><![CDATA[#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(1)).valueAsHexString]]]></os:default-value>
+			<os:default-value ><![CDATA[#['01']]]></os:default-value>
 		</os:retrieve>
 			
+		<coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
 		<set-variable value="#[false]" doc:name="client_valid = false" doc:id="dca9f9d6-b04d-415e-befa-687f71fb5b7b" variableName="client_valid" />
-		<choice doc:name="client is valid?">
+		<choice doc:name="if client_etags">
 			<when expression="#[vars.client_etags != null]">
 				<foreach doc:name="for client_etags" doc:id="df6254a1-50a5-4b40-a25f-0f4e4f73676d" collection="#[vars.client_etags]">
 					<choice doc:name="if etag valid" doc:id="b7bb0b4c-25fc-464c-b5f3-b62654eee454">
-						<when expression="#[payload.valueAsHexString == vars.etag]">
+						<when expression="#[payload == vars.etag]">
 							<set-variable value="#[true]" doc:name="client_valid = true" doc:id="16f341ae-c5e5-47e1-8d3d-675e65ff4a43" variableName="client_valid" />
 						</when>
 					</choice>
@@ -309,24 +313,29 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     </flow>
     
     <flow name="coap-server-etsi-plugtest-validate-put">
-       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen /validate" pathPattern="/validate" put="true">
+       <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /validate" pathPattern="/validate" put="true">
        		<coap:response responseCode="#[vars.responseCode]" responsePayload="#[null]"/>
-			<coap:response-options etag="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf( vars.etag, 16 ))]" />
+			<coap:response-options etag="#[vars.etag]" />
        </coap:listener>
        <logger level="INFO" doc:name="Logger"/>
 
         <set-variable value="#[attributes.options.ifMatch]" doc:name="client_ifmatch" doc:id="f2ec21d6-d570-4134-9fee-f068f59cd1b2" variableName="client_ifMatch"/>
 		<os:retrieve doc:name="etag" doc:id="c6622509-36b6-4119-b1d3-e144b933ca18" key="etag" objectStore="validateStore" target="etag">
-			<os:default-value ><![CDATA[#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(1)).valueAsHexString]]]></os:default-value>
+			<os:default-value ><![CDATA[#['01']]]></os:default-value>
 		</os:retrieve>
 			
+		<coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
 		<set-variable value="#[true]" doc:name="client_match = true" doc:id="285b038c-75cd-456f-bdcb-9b2ced90c4e5" variableName="client_match" />
 		<choice doc:name="client is valid?">
 			<when expression="#[vars.client_ifMatch != null]">
 				<set-variable value="#[false]" doc:name="client_match = false" doc:id="14c27b44-a24d-4361-bb2f-40fdea0e5784" variableName="client_match"/>
 				<foreach doc:name="for client_etags" doc:id="83947fa0-397f-4594-93db-c8aaa91a67c3" collection="#[vars.client_ifMatch]">
 					<choice doc:name="ifmatch valid" doc:id="934464f2-42f4-4af2-afde-6b420aa7844d">
-						<when expression="#[payload.valueAsHexString == vars.etag]">
+						<when expression="#[payload == vars.etag]">
 							<set-variable value="#[true]" doc:name="client_match = true" doc:id="0f0db605-b072-41f3-ab6c-aefd0c67ff47" variableName="client_match" />
 						</when>
 					</choice>
@@ -335,12 +344,16 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		</choice>
         <choice doc:name="if client_match">
                     <when expression="#[vars.client_match]">
-		        		<set-variable variableName="etag" value="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(dw::util::Timer::currentMilliseconds())).valueAsHexString]" doc:name="new etag"/>
                         <set-variable variableName="responseCode" value="CHANGED" doc:name="responseCode = CHANGED"/>
+				<coap:entity-tag doc:name="new etag" target="etag">
+					<coap:bytes>
+						<coap:from-number numberValue="#[dw::util::Timer::currentMilliseconds()]" />
+					</coap:bytes>
+				</coap:entity-tag>
 				<os:store doc:name="etag" doc:id="a680a69e-a0e2-4650-8a93-42633d50679d" key="etag" objectStore="validateStore">
-					<os:value ><![CDATA[#[vars.etag]]]></os:value>
+					<os:value ><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
 				</os:store>
-				<os:store doc:name="Store" doc:id="2896898c-d19c-4afc-943e-5cfec96526d6" key="content" objectStore="validateStore"/>
+				<os:store doc:name="content" doc:id="2896898c-d19c-4afc-943e-5cfec96526d6" key="content" objectStore="validateStore"/>
                     </when>
 					<otherwise>
                         <set-variable variableName="responseCode" value="PRECONDITION_FAILED" doc:name="responseCode = PRECONDITION_FAILED"/>
@@ -353,14 +366,19 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     <flow name="coap-server-etsi-plugtest-root-get">
         <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /* " get="true">
 			<coap:response responseCode="#[vars.responseCode]"/>
-			<coap:response-options etag="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf( vars.etag, 16 ))]" />
+			<coap:response-options etag="#[vars.etag]" />
 		</coap:listener>
         <logger level="INFO" doc:name="Logger" />
 		<set-variable value="#['/'  ++ (( attributes.options.uriPath default [] ) joinBy '/' )]" doc:name="path" doc:id="14e5e151-cf69-4903-9f60-1725f17341f1" variableName="path"/>
 		<os:retrieve doc:name="etag" doc:id="112e8066-ef69-4529-a027-7cf2be1156c0" key="#[vars.path ++ '?etag']" objectStore="create_store" target="etag">
 					<os:default-value><![CDATA[#['01']]]></os:default-value>
 				</os:retrieve>
-		<set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="c7d1843f-65df-43b7-82e7-1a6c3ba3bcbe" variableName="exists"/>
+		<coap:entity-tag doc:name="Entity tag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<set-variable value="#[vars.etag.valueAsNumner != 1]" doc:name="exists" doc:id="c7d1843f-65df-43b7-82e7-1a6c3ba3bcbe" variableName="exists"/>
 		<choice doc:name="exists" doc:id="859937a9-57d3-44ae-9388-2be1ae96a2cc" >
 			<when expression="#[not vars.exists]">
 				<set-variable value="NOT_FOUND" doc:name="responseCode" doc:id="560e5fe1-f415-4c04-9707-ebb7950de59c" variableName="responseCode"/>
@@ -382,7 +400,12 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<os:retrieve doc:name="etag" doc:id="736e1f42-8537-4de9-b3ce-edb7d5fc7cde" key="#[vars.path ++ '?etag']" objectStore="create_store" target="etag">
 			<os:default-value ><![CDATA[#['01']]]></os:default-value>
 		</os:retrieve>
-		<set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="9bb6c036-4665-4cc6-93d7-f8181f837277" variableName="exists" />
+		<coap:entity-tag doc:name="Entity tag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<set-variable value="#[vars.etag.valueAsNumber != 1]" doc:name="exists" doc:id="9bb6c036-4665-4cc6-93d7-f8181f837277" variableName="exists" />
 		<choice doc:name="if none match and exists" doc:id="56cb13e4-4949-4174-908a-398d771e25f3">
             <when expression="#[attributes.options.ifNoneMatch and vars.exists]">
                 <set-variable value="PRECONDITION_FAILED" doc:name="responseCode PRECONDITION_FAILED" doc:id="1e4d8aec-ef0e-4b1b-afa7-0beefc645f82" variableName="responseCode" />
@@ -390,9 +413,13 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
             <otherwise>
                 <os:store doc:name="entity" doc:id="c1880a88-036c-4ab5-a3a9-4156cd248d40" key="#[vars.path ++ '?entity']" objectStore="create_store" failOnNullValue="false">
 				</os:store>
-                <set-variable value="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(dw::util::Timer::currentMilliseconds())).valueAsHexString]" doc:name="etag" doc:id="6c83ce24-de3a-4702-b08f-1caac4bf7f59" variableName="etag" />
+				<coap:entity-tag doc:name="etag" target="etag">
+					<coap:bytes >
+						<coap:from-number numberValue="#[dw::util::Timer::currentMilliseconds()]" />
+					</coap:bytes>
+				</coap:entity-tag>
 				<os:store doc:name="etag" doc:id="fcaa8bb5-0901-40ef-986f-9f9afc4d6aee" key="#[vars.path ++ '?etag']" objectStore="create_store">
-					<os:value><![CDATA[#[vars.etag]]]></os:value>
+					<os:value><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
 				</os:store>
                 <choice doc:name="exists" doc:id="7078d894-5b1b-4fa4-aae1-60463356d12d">
                     <when expression="#[not vars.exists]">
@@ -469,16 +496,21 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     <flow name="coap-server-etsi-plugtest-obs-get">
         <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /obs" get="true" pathPattern="/obs">
             <coap:response responseCode="#[vars.responseCode]"/>
-			<coap:response-options contentFormat="#[vars.ct]" etag="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf( vars.etag, 16 ))]" maxAge="#[5]"/>
+			<coap:response-options contentFormat="#[vars.ct]" etag="#[vars.etag]" maxAge="#[5]"/>
         </coap:listener>
         <logger level="INFO" doc:name="Logger"/>
 
         <set-variable value="#['/'  ++ (( attributes.options.uriPath default [] ) joinBy '/' )]" doc:name="path" doc:id="edf870b4-bfe3-4dd6-a563-2e2e4bcf12a4" variableName="path"/>
         <set-variable value="#[attributes.relation]" doc:name="realtion" doc:id="1f737185-4b5e-48da-91d6-ac9d1a0da7c3" variableName="relation"/>
-		<os:retrieve doc:name="etag" doc:id="3b5eb4c0-8268-403f-9ce4-880b4904db23" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag">
+		<os:retrieve doc:name="etag HEX" doc:id="3b5eb4c0-8268-403f-9ce4-880b4904db23" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag">
                     <os:default-value><![CDATA[#['01']]]></os:default-value>
                 </os:retrieve>
-        <os:retrieve doc:name="entity" doc:id="5697f7f5-823f-43f3-9d3e-793dbc32bdfb" key="#[vars.path ++ '?entity']" objectStore="obs_store">
+        <coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<os:retrieve doc:name="entity" doc:id="5697f7f5-823f-43f3-9d3e-793dbc32bdfb" key="#[vars.path ++ '?entity']" objectStore="obs_store">
                     <os:default-value><![CDATA[#['']]]></os:default-value>
                 </os:retrieve>
 		<os:retrieve doc:name="ct" doc:id="33820c03-859d-4030-975a-e93f6e19afea" key="#[vars.path ++ '?ct']" objectStore="obs_store" target="ct">
@@ -488,7 +520,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<os:retrieve doc:name="ct_sent" doc:id="29eb228b-d721-47b8-bb9f-23540b8dc005" objectStore="obs_store" target="ct_sent" key="#[vars.ct_sent_key]">
 			<os:default-value><![CDATA[#[-1]]]></os:default-value>
 		</os:retrieve>
-		<set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="8b51a8eb-991e-44c4-9d56-c15f9dc8a705" variableName="exists"/>
+		<set-variable value="#[vars.etag.valueAsNumber != 1]" doc:name="exists" doc:id="8b51a8eb-991e-44c4-9d56-c15f9dc8a705" variableName="exists"/>
         <choice doc:name="decide response" doc:id="5681479f-fc94-46d3-a972-b68f5aee966d" >
             <when expression="#[not vars.exists]">
                 <set-variable value="NOT_FOUND" doc:name="responseCode NOT_FOUND" doc:id="484581ee-5e08-43b8-87a3-596ac99a7cc9" variableName="responseCode"/>
@@ -520,15 +552,19 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 
         <set-variable value="#['/'  ++ (( attributes.options.uriPath default [] ) joinBy '/' )]" doc:name="path" doc:id="8cef236a-2071-42a7-aa4b-86904376324b" variableName="path"/>
         <set-variable value="#[attributes.options.contentFormat]" doc:name="ct" doc:id="0141420d-4cb7-4cb9-9315-cdb4758767fb" variableName="ct"/>
-		<os:retrieve doc:name="etag" doc:id="f0e1f923-0e35-4b35-8e5a-b783cb7ac5f7" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag">
+		<os:retrieve doc:name="etag HEX" doc:id="f0e1f923-0e35-4b35-8e5a-b783cb7ac5f7" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag">
                     <os:default-value><![CDATA[#['01']]]></os:default-value>
                 </os:retrieve>
-        <set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="f32b45ba-5093-469c-98cb-dfd98bc10811" variableName="exists"/>
-        <set-variable value="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(dw::util::Timer::currentMilliseconds())).valueAsHexString]" doc:name="etag" doc:id="3bcddd80-c5c6-4143-94ac-1facd29632b0" variableName="etag" />
+		<set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="f32b45ba-5093-469c-98cb-dfd98bc10811" variableName="exists"/>
+		<coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes>
+				<coap:from-number numberValue="#[dw::util::Timer::currentMilliseconds()]" />
+			</coap:bytes>
+		</coap:entity-tag>
 		<os:store doc:name="entity" doc:id="96c035e8-e675-439a-a77c-2f062062ff8f" key="#[vars.path ++ '?entity']" objectStore="obs_store" failOnNullValue="false">
                 </os:store>
 		<os:store doc:name="etag" doc:id="3d8c4573-8906-40ec-9fcb-007fe481d594" key="#[vars.path ++ '?etag']" objectStore="obs_store">
-                    <os:value><![CDATA[#[vars.etag]]]></os:value>
+                    <os:value><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
                 </os:store>
 		<os:store doc:name="ct" doc:id="c34ce41c-abd2-4923-8226-61804900f4c7" key="#[vars.path ++ '?ct']" objectStore="obs_store">
 			<os:value><![CDATA[#[vars.ct]]]></os:value>
@@ -550,16 +586,21 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
         </coap:listener>
         <logger level="INFO" doc:name="Logger" />
         <set-variable value="#['/'  ++ (( attributes.options.uriPath default [] ) joinBy '/' )]" doc:name="path" doc:id="2f5b65fd-8a22-49e1-9ffc-eec09b2a6c54" variableName="path"/>
-        <os:retrieve doc:name="etag" doc:id="4909cd93-3499-4f6e-80b8-b7a73d7406ab" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag">
+        <os:retrieve doc:name="etag HEX" doc:id="4909cd93-3499-4f6e-80b8-b7a73d7406ab" key="#[vars.path ++ '?etag']" objectStore="obs_store" target="etag HEX">
             <os:default-value><![CDATA[#['01']]]></os:default-value>
         </os:retrieve>
-        <set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="e63af606-d418-4917-ad6f-b5fedbd1cd33" variableName="exists" />
+        <coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes>
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<set-variable value="#[vars.etag != '01']" doc:name="exists" doc:id="e63af606-d418-4917-ad6f-b5fedbd1cd33" variableName="exists" />
         <choice doc:name="exists" doc:id="71ed00a8-4856-48f3-9d05-f022db9a885f">
             <when expression="#[not vars.exists]">
                 <set-variable value="NOT_FOUND" doc:name="responseCode NOT_FOUND" doc:id="ce2fcc83-c301-4652-b6e9-24dbcb16646b" variableName="responseCode" />
             </when>
-            <otherwise>
-                <os:remove doc:name="entity" doc:id="42b5dcc4-acae-4ae7-9b5b-934286babcb0" key="#[vars.path ++ '?entity']" objectStore="obs_store" />
+			<otherwise>
+				<os:remove doc:name="entity" doc:id="42b5dcc4-acae-4ae7-9b5b-934286babcb0" key="#[vars.path ++ '?entity']" objectStore="obs_store" />
                 <os:remove doc:name="etag" doc:id="939f6720-0429-449a-be0e-e7f03350fcd7" key="#[vars.path ++ '?etag']" objectStore="obs_store" />
                 <os:remove doc:name="ct" doc:id="b5a6e513-79e2-44c4-b66a-3e24758bc031" key="#[vars.path ++ '?ct']" objectStore="obs_store" />
 				<set-variable value="DELETED" doc:name="responseCode DELETED" doc:id="4a660b4a-5afa-4c79-8d26-7fd11c7a66ae" variableName="responseCode" />
@@ -571,15 +612,20 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
     <flow name="coap-server-etsi-plugtest-obs-non-get">
         <coap:listener config-ref="CoAP_ETSI_Plugtest_Server" doc:name="CoAP ETSI Plugtest listen GET /obs-non" get="true" pathPattern="/obs-non">
             <coap:response responseCode="CONTENT"/>
-            <coap:response-options contentFormat="#[vars.ct]" etag="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf( vars.etag, 16 ))]" maxAge="#[5]"/>
+            <coap:response-options contentFormat="#[vars.ct]" etag="#[vars.etag]" maxAge="#[5]"/>
         </coap:listener>
         <logger level="INFO" doc:name="Logger"/>
 
         <set-variable value="#['/'  ++ (( attributes.options.uriPath default [] ) joinBy '/' )]" doc:name="path" doc:id="eb3db08f-2f83-42c0-8e9a-21716dfa212c" variableName="path"/>
-        <os:retrieve doc:name="etag" doc:id="87f0e6ed-a8f8-476f-9336-430f0f25ff66" key="#[vars.path ++ '?etag']" objectStore="obs-non_store" target="etag">
+        <os:retrieve doc:name="etag HEX" doc:id="87f0e6ed-a8f8-476f-9336-430f0f25ff66" key="#[vars.path ++ '?etag']" objectStore="obs-non_store" target="etag">
                     <os:default-value><![CDATA[#['01']]]></os:default-value>
                 </os:retrieve>
-        <os:retrieve doc:name="entity" doc:id="9012291a-e88d-4530-8985-8517ba2e909e" key="#[vars.path ++ '?entity']" objectStore="obs-non_store">
+        <coap:entity-tag doc:name="etag" target="etag">
+			<coap:bytes >
+				<coap:from-hex hexValue="#[vars.etag]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<os:retrieve doc:name="entity" doc:id="9012291a-e88d-4530-8985-8517ba2e909e" key="#[vars.path ++ '?entity']" objectStore="obs-non_store">
                     <os:default-value><![CDATA[#['']]]></os:default-value>
                 </os:retrieve>
         <os:retrieve doc:name="ct" doc:id="eaa82e7d-a4b7-4d5c-af90-ab8ec6c0e792" key="#[vars.path ++ '?ct']" objectStore="obs-non_store" target="ct">
@@ -647,14 +693,17 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
          -->
     
     <flow name="coap-server-etsi-plugtest-obs-changer" initialState="started">
-        <scheduler doc:name="Scheduler" doc:id="b8166f45-2246-4cd2-b255-de1211ec91b0" >
+        <scheduler doc:name="Schedule 5s" doc:id="b8166f45-2246-4cd2-b255-de1211ec91b0" >
 			<scheduling-strategy >
 				<fixed-frequency frequency="5" startDelay="5" timeUnit="SECONDS"/>
 			</scheduling-strategy>
 		</scheduler>
-        
-        <set-variable variableName="etag" value="#[(java!nl::teslanet::mule::connectors::coap::api::options::EntityTag::valueOf(dw::util::Timer::currentMilliseconds())).valueAsHexString]" doc:name="etag"/>
-       	<set-variable value="#[dw::util::Timer::currentMilliseconds() as String]" doc:name="entity" doc:id="99762b27-0be4-420a-8357-7173c9d79d47" variableName="entity" />
+       	<coap:entity-tag doc:name="Entity tag" target="etag">
+			<coap:bytes >
+				<coap:from-number numberValue="#[dw::util::Timer::currentMilliseconds()]" />
+			</coap:bytes>
+		</coap:entity-tag>
+		<set-variable value="#[vars.etag.valueAsNumber as String]" doc:name="entity" doc:id="99762b27-0be4-420a-8357-7173c9d79d47" variableName="entity" />
 		<set-variable variableName="ct" value="#[0]" doc:name="ct" />
 		<os:retrieve doc:name="obs_etag" doc:id="3e200151-14bd-4852-861f-39906e97cb9d" key="#['/obs?etag']" objectStore="obs_store" target="obs_etag">
 			<os:default-value><![CDATA[#['01']]]></os:default-value>
@@ -665,7 +714,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<choice doc:name="Choice" doc:id="4546c095-4567-4c0f-a183-8901a1758d74" >
 			<when expression="#[vars.obs_etag != '01']">
 				<os:store doc:name="obs etag" doc:id="a059abd1-8fe8-43a9-9a56-1d940f3a1472" key="/obs?etag" objectStore="obs_store">
-			<os:value><![CDATA[#[vars.etag]]]></os:value>
+			<os:value><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
 		</os:store>
 				<os:store doc:name="obs entity" doc:id="21541bea-b4b6-4f03-9219-87a1761d8978" key="#['/obs?entity']" objectStore="obs_store">
 			<os:value><![CDATA[#[vars.entity]]]></os:value>
@@ -679,7 +728,7 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 		<choice doc:name="Choice" doc:id="7fb08747-d31e-4a15-8bc5-15234e11c8f6" >
 			<when expression="#[ true ]">
 				<os:store doc:name="obs-non etag" doc:id="74a7d52b-5816-4848-9219-57e0409916e8" key="/obs-non?etag" objectStore="obs-non_store">
-			<os:value><![CDATA[#[vars.etag]]]></os:value>
+			<os:value><![CDATA[#[vars.etag.valueAsHex]]]></os:value>
 		</os:store>
 				<os:store doc:name="obs-non entity" doc:id="1b856c14-7176-4b72-b99e-e6f3f4c70c13" key="#['/obs-non?entity']" objectStore="obs-non_store">
 			<os:value><![CDATA[#[vars.entity]]]></os:value>

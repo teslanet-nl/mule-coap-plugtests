@@ -33,7 +33,7 @@ http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mu
 	<sub-flow name="coap-client-etsi-plugtest-link-all">
 
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_01" doc:name="TD_COAP_LINK_01"/>
-        <set-variable variableName="linkResults" value="#[ output text/plain --- '\nTD_COAP_LINK_01 ' ++ payload]" doc:name="Variable"/>
+        <set-variable variableName="linkResults" value="#[output text/plain --- '\nTD_COAP_LINK_01: ' ++ payload]" doc:name="Variable"/>
 
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_02" doc:name="TD_COAP_LINK_02"/>
 		<set-variable variableName="linkResults"
@@ -65,7 +65,7 @@ http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mu
 
 		<flow-ref name="coap-client-etsi-plugtest-TD_COAP_LINK_09" doc:name="TD_COAP_LINK_09"/>
 		<set-variable variableName="linkResults"
-			value="#[ output text/plain --- vars.linkResults ++  '\nTD_COAP_LINK_09: ' ++ payload ]" doc:name="Variable"/>
+			value="#[output text/plain --- vars.linkResults ++  '\nTD_COAP_LINK_09: ' ++ payload]" doc:name="Variable"/>
 
         <set-payload value="#[vars.linkResults]" doc:name="Set Payload" mimeType="text/plain"/>		
 	</sub-flow>
