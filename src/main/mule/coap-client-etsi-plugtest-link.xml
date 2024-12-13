@@ -360,7 +360,7 @@ http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mu
 			doc:name="Validation coap.response.code"/>
 		<validation:is-true config-ref="Validation_Configuration"
 			message="CoAP response content format is not (application/link-format"
-			expression="#[ attributes.options.contentFormat == 40 ]"
+			expression="#[ attributes.responseOptions.contentFormat == 40 ]"
 			doc:name="Validation coap.opt.content_format"/>
 		<validation:validate-size config-ref="Validation_Configuration"
 			message="CoAP response payload should not be empty" value="#[payload]" min="1"
@@ -393,7 +393,7 @@ http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mu
 			doc:name="Validation payload not empty"/>
 
         <validation:is-true doc:name="validation Payload contents" doc:id="6ccfac4f-58a9-40ff-aba2-fe38144be1b5" config-ref="Validation_Configuration" expression="#[payload == '/path/sub1' ]" message="CoAP response payload is unequal /path/sub1"/>
-		<set-payload value="#['Test OK: ' ++ payload]" doc:name="Set Payload" mimeType="text/plain"/>
+		<set-payload value="#['Test OK: ' ++ payload as String]" doc:name="Set Payload" mimeType="text/plain"/>
 		<logger message="#[payload]" level="INFO" doc:name="Logger"/>
 
 	</sub-flow>

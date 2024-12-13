@@ -23,9 +23,6 @@
   -->
 <mule xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
     <apikit:config name="mule-coap-test-front-end-config" api="mule-coap-test-front-end.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" parser="RAML" queryParamsStrictValidation="true">
-		<apikit:flow-mappings >
-			<apikit:flow-mapping resource="/etsi-plugtest/core/TD_COAP_CORE_01" action="get" flow-ref="coap-client-etsi-plugtest-TD_COAP_CORE_01_10" />
-		</apikit:flow-mappings>
 	</apikit:config>
     <flow name="mule-coap-test-front-end-main">
         <http:listener config-ref="mule-coap-test-front-end-httpListenerConfig" path="/api/*">

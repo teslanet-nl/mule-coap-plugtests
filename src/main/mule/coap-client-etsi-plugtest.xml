@@ -38,7 +38,7 @@ http://www.teslanet.nl/schema/mule/coap http://www.teslanet.nl/schema/mule/coap/
 
     <validation:config name="Validation_Configuration" doc:name="Validation Configuration"/>
     
-	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logCoapMessages="true" />
+	<coap:udp-endpoint name="Udp_endpoint" doc:name="Udp endpoint" logTraffic="true" />
 	<sub-flow name="coap-client-etsi-plugtest-set-params">
         <set-payload value="#[null]" doc:name="clear"/>
         <set-variable variableName="results" value="#['Results:\n']" doc:name="results"/>

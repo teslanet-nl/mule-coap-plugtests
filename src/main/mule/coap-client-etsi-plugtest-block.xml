@@ -63,10 +63,10 @@ http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/fil
 		
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
 		<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content format is not text/plain" expression="#[attributes.options.contentFormat == 0 ]" doc:name="Validation coap.opt.content_format"/>
+        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content format is not text/plain" expression="#[attributes.responseOptions.contentFormat == 0 ]" doc:name="Validation coap.opt.content_format"/>
         <validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload]" min="1" doc:name="Validation payload not empty"/>
 
-        <set-payload value="#['Test OK: ' ++ ( payload default 'empty')]" doc:name="Set Payload" mimeType="text/plain"/>
+        <set-payload value="#['Test OK: ' ++ ( payload as String default 'empty')]" doc:name="Set Payload" mimeType="text/plain"/>
 	</sub-flow>
 	
 
@@ -78,10 +78,10 @@ http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/fil
 		
         <validation:is-true config-ref="Validation_Configuration" message="CoAP result is failure" expression="#[ attributes.success ]" doc:name="Validation coap.response.success"/>
 		<validation:is-true config-ref="Validation_Configuration" message="CoAP response code should be CONTENT" expression="#[attributes.responseCode == 'CONTENT']" doc:name="Validation coap.response.code"/>
-        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content format is not text/plain" expression="#[attributes.options.contentFormat == 0 ]" doc:name="Validation coap.opt.content_format"/>
+        <validation:is-true config-ref="Validation_Configuration" message="CoAP response content format is not text/plain" expression="#[attributes.responseOptions.contentFormat == 0 ]" doc:name="Validation coap.opt.content_format"/>
         <validation:validate-size config-ref="Validation_Configuration" message="CoAP response payload should not be empty" value="#[payload]" min="1" doc:name="Validation payload not empty"/>
 
-        <set-payload value="#['Test OK: ' ++ ( payload default 'empty')]" doc:name="Set Payload" mimeType="text/plain"/>
+        <set-payload value="#['Test OK: ' ++ ( payload as String default 'empty')]" doc:name="Set Payload" mimeType="text/plain"/>
 	</sub-flow>
 	
 	

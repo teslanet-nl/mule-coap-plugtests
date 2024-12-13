@@ -32,55 +32,67 @@ http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/cu
 http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/sockets/current/mule-sockets.xsd">
 
     <http:listener-config name="mule-coap-test-front-end-httpListenerConfig">
-        <http:listener-connection host="0.0.0.0" port="8081" readTimeout="120000"/>
+        <http:listener-connection host="0.0.0.0" port="8081"/>
     </http:listener-config>
 
   <http:request-config name="HTTP_Request_configuration" doc:name="HTTP Request configuration" doc:id="35d5135a-216f-41ea-9609-bb62a16db970" basePath="/api/etsi-plugtest/" responseTimeout="#[120000]">
-		<http:request-connection host="localhost" port="8081" connectionIdleTimeout="120000">
+		<http:request-connection host="localhost" port="8081" connectionIdleTimeout="240000">
 			<http:client-socket-properties >
-				<sockets:tcp-client-socket-properties connectionTimeout="120000" clientTimeout="120000" />
+				<sockets:tcp-client-socket-properties connectionTimeout="240000" clientTimeout="240000" />
 			</http:client-socket-properties>
 		</http:request-connection>
 	</http:request-config>
 	
   <os:object-store name="frontend_store" doc:name="Object store" doc:id="b75a091d-e95b-4a02-9bd3-bc5cc6d2e1ac" persistent="false" />
 	<flow name="app-front-endFlow" doc:id="743897d6-8ff3-4d29-80d6-bec869949a1d" >
-    <http:listener doc:name="Listener" doc:id="0247e4d3-62ac-4e95-9b00-477f67b62c11" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/*"/>
+    <http:listener doc:name="Listen /*" doc:id="0247e4d3-62ac-4e95-9b00-477f67b62c11" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/*"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="cf6d27c4-1e9f-4ff4-8911-60f8f41d221f" />
     <parse-template doc:name="display results" doc:id="ea91ab57-2bf4-4d06-9d97-156d3d4ed1cf" location="templates/index.html" outputMimeType="text/html" />
   </flow>
   
-  <flow name="app-front-endFlow-icon" doc:id="a74e9995-ce2b-49ef-ae50-d7033891f778" >
-    <http:listener doc:name="Listener" doc:id="a20c30a1-f78d-47d7-aad2-fd0c07ab1a35" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/icon.svg"/>
-    <logger level="DEBUG" doc:name="Logger" doc:id="4fd57c24-dc21-4be4-adbb-de33e118b39a" />
-		<http:load-static-resource doc:name="Load static resource" doc:id="ebc10b42-d0cb-4021-915c-f2f3a37ab4d9" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="icon.svg" outputMimeType="image/svg+xml"/>
+  <flow name="app-front-endFlow-ietf-logo" doc:id="a4a0d45b-d85d-4a3b-81ad-226894c9fdcb" >
+    <http:listener doc:name="Listen /ietf-logo.svg" doc:id="1364bda6-d1b2-4f5f-aba3-40f7578162ee" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/ietf-logo.svg"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="074d69e7-8d4b-4007-a973-45776adf50b2" />
+		<http:load-static-resource doc:name="Load static resource" doc:id="07ed4aeb-66a8-4d45-920d-eea0ad91f117" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="ietf-logo.svg" outputMimeType="image/svg+xml"/>
+  </flow>
+
+  <flow name="app-front-endFlow-etsi-logo" doc:id="c5b0a4d7-6142-4255-a3f4-5aae3ce83e47" >
+    <http:listener doc:name="Listen /etsi-logo.svg" doc:id="2f11fb70-12a6-4328-bafc-db9c535eb451" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/etsi-logo.svg"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="95f03b4d-77b9-4ed9-b58c-63711c33afcc" />
+		<http:load-static-resource doc:name="Load static resource" doc:id="fe537248-e7ce-4f3d-8eeb-aac16f65dd29" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="etsi-logo.svg" outputMimeType="image/svg+xml"/>
+  </flow>
+  
+  <flow name="app-front-endFlow-icon" doc:id="aae46988-7a7f-47c6-bc28-74a3eeedad58" >
+    <http:listener doc:name="Listen /icon.svg" doc:id="e13753e2-2a6d-4f25-8905-59153bdc4d21" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/icon.svg"/>
+    <logger level="DEBUG" doc:name="Logger" doc:id="4d1e341a-105c-4c5a-8901-2d5db67c8bcc" />
+		<http:load-static-resource doc:name="Load static resource" doc:id="da4b5ebb-5c2e-4236-a59f-855d1e3af868" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="icon.svg" outputMimeType="image/svg+xml"/>
   </flow>
   
   <flow name="app-front-endFlow-mulesoft-logo" doc:id="c2ae0e22-6885-4a3a-a3fc-391d96a1efce" >
-    <http:listener doc:name="Listener" doc:id="8e420d5a-86a5-4f06-8b33-70d91f706300" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/mulesoft-logo.png"/>
+    <http:listener doc:name="Listen /mulesoft-logo.png" doc:id="8e420d5a-86a5-4f06-8b33-70d91f706300" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/mulesoft-logo.png"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="d42f69c3-e443-4128-b605-c616b0734b00" />
 		<http:load-static-resource doc:name="Load static resource" doc:id="837e0348-19de-4d83-a6a7-53a16f023165" resourceBasePath="#[p('app.home') ++ '/images/']" defaultFile="mulesoft-logo.png" outputMimeType="image/png" />
   </flow>
   
   <flow name="app-front-endFlow-no-test" doc:id="a244e5fd-5daf-4c12-b2f7-0e97310398a9" >
-    <http:listener doc:name="Listener" doc:id="22c028ca-e59a-49f4-9b1c-c5244ce47ffb" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/no_test"/>
+    <http:listener doc:name="Listen /no_test" doc:id="22c028ca-e59a-49f4-9b1c-c5244ce47ffb" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/no_test"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="634d7c2d-d431-4745-b9e7-5ffd3996d4e9" />
     <parse-template doc:name="no test" doc:id="9a91a21e-1539-47c6-b19a-f62595cfb8c7" location="templates/no_test.html" outputMimeType="text/html" />
   </flow>
   
   <flow name="app-front-endFlow-about" doc:id="f6a03991-b311-4250-a801-15ab88884517" >
-    <http:listener doc:name="Listener" doc:id="133bea1a-923b-480a-807d-ec3436ee1384" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/about"/>
+    <http:listener doc:name="Listen /about" doc:id="133bea1a-923b-480a-807d-ec3436ee1384" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/about"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="880a6e07-28dd-4a54-90a3-37233f054f3a" />
     <parse-template doc:name="no test" doc:id="4bd87362-ae88-4e99-ac52-d7c095d50fe0" location="templates/about.html" outputMimeType="text/html" />
   </flow>
   
   <flow name="app-front-end-settings" doc:id="9ae048f8-b975-4c5d-aba3-f6005e2fa67f" >
-    <http:listener doc:name="Listener" doc:id="2c92ffbc-f07c-4c2c-a519-4db65f094913" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings"/>
+    <http:listener doc:name="Listen /settings" doc:id="2c92ffbc-f07c-4c2c-a519-4db65f094913" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="f785bcbf-1cb0-4860-9187-ad0cdf8aa65d" />
     <os:retrieve doc:name="Retrieve host" doc:id="c07b9f00-f433-4b82-91fb-f4fb936220c1" key="host" objectStore="frontend_store" target="host">
 			<os:default-value ><![CDATA[127.0.0.1]]></os:default-value>
 		</os:retrieve>
-		<os:retrieve doc:name="Retrieve" doc:id="67dfb3bc-f73b-4093-a964-e19efa336e46" key="port" objectStore="frontend_store" target="port">
+		<os:retrieve doc:name="Retrieve port" doc:id="67dfb3bc-f73b-4093-a964-e19efa336e46" key="port" objectStore="frontend_store" target="port">
 			<os:default-value ><![CDATA[5683]]></os:default-value>
 		</os:retrieve>
 		<set-variable value="#['']" doc:name="Set responsePayload" doc:id="5ee18283-c44a-4e7f-8ced-0e14fa1ec4be" variableName="responsePayload"/>
@@ -88,7 +100,7 @@ http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/
   </flow>
   
   <flow name="app-front-end-settings-server" doc:id="bd50569c-5b94-4619-8f8b-5ffff89780d9" >
-    <http:listener doc:name="Listener" doc:id="a2894b0e-22c7-4f27-8ce6-49bd5ca7edc1" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings/server"/>
+    <http:listener doc:name="Listen /settings/server" doc:id="a2894b0e-22c7-4f27-8ce6-49bd5ca7edc1" config-ref="mule-coap-test-front-end-httpListenerConfig" path="/settings/server"/>
     <logger level="DEBUG" doc:name="Logger" doc:id="4f00af04-65f8-45e6-a96a-201dce72db51" />
     <set-variable value="#[attributes.queryParams.host as String]" doc:name="Set host" doc:id="a4c9a81f-f007-4579-af46-7f8cec114073" variableName="host"/>
 		<set-variable value="#[attributes.queryParams.port as String]" doc:name="Set port" doc:id="050216ea-adc1-44f9-ae9e-55b6ea471f67" variableName="port"/>
