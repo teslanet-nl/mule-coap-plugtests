@@ -29,7 +29,7 @@
 
     <groupId>nl.teslanet.mule.applications</groupId>
     <artifactId>mule-coap-plugtests</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1-SNAPSHOT</version>
     <packaging>mule-application</packaging>
 
     <name>${project.groupId}:${project.artifactId}</name>
@@ -67,7 +67,7 @@
         <connection>${mule-coap-plugtests.connection}</connection>
         <developerConnection>${mule-coap-plugtests.developerConnection}</developerConnection>
         <url>${mule-coap-plugtests.url}</url>
-        <tag>mule-coap-plugtests-3.0.0</tag>
+        <tag>HEAD</tag>
     </scm>
 
     <build>
