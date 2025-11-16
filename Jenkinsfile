@@ -2,13 +2,14 @@ pipeline
 {
     parameters
     {
-        booleanParam (  name: 'DEPLOY_SNAPSHOT',  defaultValue: false, description: 'when true snapshot is deployed' )
-        booleanParam (  name: 'BUILD_RELEASE',  defaultValue: false, description: 'when true  a release is built' )
+        booleanParam (  name: 'DEPLOY',  defaultValue: false, description: 'when true artifact is deployed' )
+        booleanParam (  name: 'RELEASE',  defaultValue: false, description: 'when true  a release is built' )
     }
     environment
     {
         MVN_SETTINGS = credentials( 'secret-teslanet-maven-settings.xml' )
         GNUPGHOME = '/var/lib/jenkins_keys/.gnupg'
+        BUILD_PARAMS = ' -DattachMuleSources -DlightweightPackage '
     }
     agent
     { 
@@ -27,21 +28,12 @@ pipeline
         {
             when
             {
-                expression { params.BUILD_RELEASE }
+                expression { params.RELEASE }
             }
-            steps
-            {
- 				sh '''
-		            mvn --errors --batch-mode --settings $MVN_SETTINGS release:clean
-	            '''
-            }
-        }
-        stage('build')
-        {
             steps
             {
                 sh '''
-                	mvn --errors --batch-mode --settings $MVN_SETTINGS clean package -DskipTests
+                    mvn --errors --batch-mode --settings $MVN_SETTINGS release:clean
                 '''
             }
         }
@@ -51,51 +43,51 @@ pipeline
             {
                 not
                 { 
-                	expression { params.DEPLOY_SNAPSHOT }
+                	expression { params.DEPLOY }
+                }
+                not
+                { 
+                	expression { params.RELEASE }
                 }
             }
             steps
             {
-                sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS verify sonar:sonar -Psonar'
+                sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS clean verify sonar:sonar -Psonar $BUILD_PARAMS'
             }
         }
-        stage('verify and deploy')
+        stage('deploy')
         {
             when
             {
-                expression { params.DEPLOY_SNAPSHOT }
-            }
-             steps
-            {
-                sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS deploy sonar:sonar -Psonar'
-            }
-        }
-        stage('release-prepare')
-        {
-            when
-            {
-                expression { params.BUILD_RELEASE }
+                expression { params.DEPLOY }
             }
             steps
             {
-		   		sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS release:prepare'
+                sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS clean deploy sonar:sonar -Psonar $BUILD_PARAMS'
             }
         }
-        stage('release-perform')
+        stage('release')
         {
             when
             {
-                expression { params.BUILD_RELEASE }
+                expression { params.RELEASE }
             }
             steps
             {
-               sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS release:perform'
+                sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS clean release:prepare $BUILD_PARAMS'
+            }
+            post
+            {
+                failure
+                {
+                    echo 'An unexpected error occurred. Rollbacking...'
+                    sh 'mvn --errors --batch-mode --settings $MVN_SETTINGS release:rollback'
+                }
             }
         }
     }
     post
     {
-        // Clean after build
         always
         {
             cleanWs( cleanWhenNotBuilt: false,
